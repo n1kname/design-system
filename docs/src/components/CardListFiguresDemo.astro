@@ -3,12 +3,27 @@
 // are in the person's favour. All names and prices are made up.
 import CardList from '@n1kname/components/CardList.astro';
 import { ICONS } from '@n1kname/components/icons';
+import { sparkline } from '@n1kname/charts/spark';
+import '@n1kname/charts/spark.css';
 
 interface Props {
   columnHeader?: boolean;
+  /** Each card's price over 90 days, as a sparkline before the figures. */
+  trend?: boolean;
   id?: string;
 }
-const { columnHeader = true, id = 'prices-demo' } = Astro.props;
+const { columnHeader = true, trend = false, id = 'prices-demo' } = Astro.props;
+
+// The page's own trend: the charts package's sparkline, 132 by 28, scaled to its own prices, with
+// the target dashed across where it falls inside, named in words. Made-up series.
+const spark = (points: number[], target: number, said: string) =>
+  sparkline(points, { kind: 'line', zero: false, width: 132, height: 28, reference: target, last: true, label: said });
+const trends: Record<string, string> = {
+  lamp: spark([44, 44, 42, 42, 42, 39, 39, 37, 37, 34.95], 40, 'Price over 90 days, falling, now under target'),
+  drive: spark([79, 82, 82, 85, 85, 89, 89, 89, 92, 89], 75, 'Price over 90 days, rising'),
+  fountain: spark([26, 24, 24, 21.49, 23, 23, 25, 23, 23, 22.99], 25, 'Price over 90 days, about level, under target'),
+  oats: spark([1.69, 1.69, 1.79, 1.79, 1.79, 1.89, 1.89, 1.89, 1.89, 1.89], 1.5, 'Price over 90 days, rising'),
+};
 
 const svg = (name: keyof typeof ICONS, size = 20) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -58,9 +73,10 @@ const items = [
     actions,
   },
 ];
+const shown = trend ? items.map((i) => ({ ...i, trend: trends[i.id] })) : items;
 ---
 
-<CardList id={id} label="Fictional wish list, with prices" level={3} columns={columns} columnHeader={columnHeader} items={items} />
+<CardList id={id} label="Fictional wish list, with prices" level={3} columns={columns} columnHeader={columnHeader} trend={trend ? { label: '90 days' } : undefined} items={shown} />
 
 <style is:global>
   .demo-photo {

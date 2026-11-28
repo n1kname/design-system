@@ -482,9 +482,48 @@
     grid-row: 1 / 3;
   }
 
+  /* Trend (CardList `trend`): one more track just before the figures, as wide as the list's
+   * trend cells (--card-trend). The list is a size container, so a narrow one can move it. */
+  .card-list-wrap.has-columns.has-trend {
+    container: card-list / inline-size;
+    grid-template-columns: auto minmax(0, 1fr) auto repeat(var(--card-cols, 1), auto) auto;
+  }
+
+  .card-list-wrap.has-trend .card-trend {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-self: center;
+    width: var(--card-trend, 132px);
+  }
+
+  /* A list under 50rem would leave the title next to nothing: the trend moves under the chips, in
+   * the title's column, and its track empties. */
+  @container card-list (max-width: 49.99rem) {
+    .card-list-wrap.has-trend .card-trend {
+      grid-column: 2;
+      grid-row: 3;
+      align-self: start;
+      max-width: 100%;
+    }
+
+    .card-list-wrap.has-trend .card-trend:empty,
+    .card-list-wrap.has-trend .card-cols-head .card-trend-label {
+      display: none;
+    }
+  }
+
+  .card-list-wrap.has-trend .card-figures {
+    grid-column: 4 / -2;
+  }
+
   /* The header row: the labels over their columns, in from the card's edge as the figures are. */
-  .card-cols-head .card-figures {
+  .card-cols-head .card-figures,
+  .card-cols-head .card-trend-label {
     grid-row: auto;
+  }
+
+  .card-cols-head .card-trend-label {
+    grid-column: 3;
   }
 
   .card-cols-head .card-figure-label.right {
@@ -559,6 +598,54 @@
   .card-list-wrap.has-columns .card-figure.none {
     display: none;
   }
+
+  /* The trend takes its own line under the chips, at the list's width, before the figures. */
+  .card-list-wrap.has-trend .card {
+    grid-template-areas:
+      'lead head head'
+      'chips chips actions'
+      'trend trend trend'
+      'figs figs figs';
+  }
+
+  .card-list-wrap.has-trend .card:not(:has(.card-chips)) {
+    grid-template-areas:
+      'lead head head'
+      'trend trend actions'
+      'figs figs figs';
+  }
+
+  .card-list-wrap.has-trend .card-trend {
+    grid-area: trend;
+    width: var(--card-trend, 132px);
+    max-width: 100%;
+  }
+
+  /* No trend for this item: no empty line. */
+  .card-list-wrap.has-trend .card-trend:empty {
+    display: none;
+  }
+}
+
+/* The trend's HTML (a sparkline) fills its cell's width and keeps its own height. */
+.card-trend {
+  min-width: 0;
+}
+
+.card-trend > :is(svg, img, canvas) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* A sparkline's newest dot is ringed in the card's own surface, tinted on a good card. */
+.card-trend .spark .spark-last {
+  stroke: var(--card-bg, var(--c-surface));
+}
+
+.card-item.placeholder .card-trend .bar.trend {
+  width: 100%;
+  height: 24px;
 }
 
 /* ---- States, as DataTable's ---- */

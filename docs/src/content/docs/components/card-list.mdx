@@ -26,6 +26,7 @@ A list someone works through one item at a time, deciding on each: keep, drop, o
 - **Lead:** a score dial, a ring filled to the score with the figure in mono in the middle, coloured by threshold. Or anything in `lead`.
 - **Head:** the title, which opens the item, and a secondary line.
 - **Chips:** facts with an icon, a label and a tone.
+- **Trend** (with `trend`): a sparkline or other small picture just before the figures, in a column of one width down the list.
 - **Figures** (with `columns`): a few numbers every card shares, in columns lined up down the list, under a header row of the labels. Each has a value, an optional small line under it (when it was) and a tone.
 - **Actions:** [icon buttons](/components/icon-button/), a toggle and a remove.
 
@@ -40,6 +41,8 @@ A list someone works through one item at a time, deciding on each: keep, drop, o
 | `columns` | Figure columns every card shares, `[{ key, label, align? }]`, between the title and the actions. Right-aligned, so the digits line up; `align: 'left'` for a word. See [figures](#figures). |
 | `columnHeader` | The header row of labels over the columns, on by default. Off: each figure shows its label above it. |
 | Item `figures` | By column key: `{ value, sub?, tone? }`. A column with no figure shows a dash. |
+| `trend` | A column for each item's `trend` just before the figures: `{ width?, label? }`, 132px wide by default, `label` over it in the header row. `true` for the defaults. Needs `columns`. See [trend](#trend). |
+| Item `trend` | HTML in the trend column, put in as it is: a sparkline that names itself. An item without one leaves the cell empty. |
 | Item `lead` | HTML in place of the dial, put in as it is: a photo, a figure, a sparkline. |
 | `loading` | Starts with placeholder cards. |
 | `empty`, `failed` slots | Shown instead of the cards, as DataTable's. |
@@ -61,11 +64,12 @@ A list someone works through one item at a time, deciding on each: keep, drop, o
 | Empty, failed | Their slot instead of the cards. |
 | Action, live, good, new, reviewed, history | The item states, below. They stack. |
 | Below 640px, with columns | The figures wrap into a line under the chips, each with its label: "Now €34,95". A missing figure is left out. |
+| Below 640px, with a trend | The trend takes its own line under the chips, at its width, before the figures. An item without one gets no empty line. |
 | First fill with an action card | That card pulses once, over `--motion-reveal`, so the eye finds it. Never again on the page. |
 
 ## Tokens
 
-The card's surface is `--card-bg`, `--c-surface` unless a state tints it; chips and figures mix their tints on it, so they stay distinct on a good card. The figure columns share their lines down the list through CSS subgrid; `--card-cols` is the number of columns, set by CardList.
+The card's surface is `--card-bg`, `--c-surface` unless a state tints it; chips and figures mix their tints on it, so they stay distinct on a good card. The figure columns share their lines down the list through CSS subgrid; `--card-cols` is the number of columns and `--card-trend` the trend column's width, both set by CardList.
 
 `--c-border`, `--c-border-strong`, `--c-focus`, `--c-item-action`, `--c-item-action-ink`, `--c-item-history`, `--c-item-live`, `--c-item-live-bg`, `--c-item-new`, `--c-item-reviewed`, `--c-status-good`, `--c-status-warning`, `--c-surface`, `--c-surface-sunken`, `--c-text`, `--c-text-muted`, `--c-text-secondary`, `--ease-hover`, `--ease-out`, `--font-body`, `--font-mono`, `--motion-base`, `--motion-hover`, `--motion-reveal`, `--motion-slow`, `--radius-lg`, `--radius-sm`, `--sp-1` to `--sp-5`, `--text-body-sm`, `--text-caption`, `--text-mono`.
 
@@ -75,6 +79,7 @@ The card's surface is `--card-bg`, `--c-surface` unless a state tints it; chips 
 - **The dial is an image with a name,** "Score 8.4 out of 10".
 - **The list is named** with `label`, and `aria-busy` while loading.
 - **Each card's figures are a description list,** label then value then the small line: "Now, €34,95". The header row over the columns is hidden from screen readers, since each figure says its own label.
+- **The trend is the page's HTML,** so the page names it: an svg with `role="img"` and an `aria-label` that says what it shows, "Price over 90 days, falling". The column's label in the header row is hidden, as the others.
 - **An unseen card says "New"** with its title, since the dot before it is only drawn.
 - **Every item state is also a chip in words,** so colour never carries it alone.
 - **Under reduced motion** nothing lifts, rises, slides, pops or pulses.
@@ -88,7 +93,7 @@ The card's surface is `--card-bg`, `--c-surface` unless a state tints it; chips 
 
 ## Status
 
-New in 0.31.0. Item states in 0.58.0. Figure columns, the good state and `lead` in the types in 0.69.0.
+New in 0.31.0. Item states in 0.58.0. Figure columns, the good state and `lead` in the types in 0.69.0. The trend column in 0.70.0.
 
 ## Item states
 
@@ -158,6 +163,33 @@ At runtime, setCards() reads the columns from the list, so the page only adds `f
 ```
 
 `cardHTML(item, { columns })` writes one card the same way, and `figuresHTML(figures, columns)` only the figures.
+
+### Trend
+
+A small picture of each item's recent past, such as its price over 90 days, just before the figures. The list gives `trend`, with the column's width and a label for the header row; each item its `trend`, HTML the page draws to fill that width, such as a [sparkline](/components/sparkline/) from `@n1kname/charts/spark`. The cell is the same width on every card, so the sparklines line up. The television was added this week and has no trend yet; its cell stays empty. Under 640px the trend takes its own line under the chips.
+
+<div class="not-content">
+  <CardListFiguresDemo id="prices-demo-trend" trend />
+</div>
+
+```astro wrap
+<CardList id="prices" label="Wish list" loading
+  columns={[{ key: 'now', label: 'Now' }, { key: 'target', label: 'Target' }, { key: 'lowest', label: 'Lowest recorded' }]}
+  trend={{ width: 132, label: '90 days' }} />
+<script>
+  import { setCards } from '@n1kname/components/cardlist.js';
+  import { sparkline } from '@n1kname/charts/spark';
+  import '@n1kname/charts/spark.css';
+  setCards(document.getElementById('prices'), products.map((p) => ({
+    id: p.id, title: p.name, subtitle: p.shop,
+    // 132 wide, as the column; the label names it for a screen reader.
+    trend: sparkline(p.history, { kind: 'line', zero: false, width: 132, height: 28, reference: p.target, last: true, label: `Price over 90 days, ${p.direction}` }),
+    figures: { now: { value: eur(p.now) }, target: { value: eur(p.target) }, lowest: { value: eur(p.lowest), sub: p.lowestWhen } },
+  })));
+</script>
+```
+
+`cardHTML(item, { columns, trend: true })` writes one card with its trend cell, and `columnsHeadHTML(columns, { label })` the header row with the trend's label.
 
 ## Code
 

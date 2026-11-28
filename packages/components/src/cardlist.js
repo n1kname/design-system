@@ -10,7 +10,7 @@
 //     list.addEventListener('card-open', (e) => open(e.detail.id));
 //     list.addEventListener('card-action', (e) => act(e.detail.id, e.detail.action, e.detail.button));
 //
-// An item: { id, title, subtitle?, href?, lead?, score?, scoreText?, state?, reviewed?, unseen?,
+// An item: { id, title, subtitle?, href?, lead?, trend?, score?, scoreText?, state?, reviewed?, unseen?,
 // chips?: [{ icon?, label, tone? }], figures?: { [key]: { value, sub?, tone? } },
 // actions?: [{ action, icon, label, pressed? }] }. Text is escaped; `lead` is HTML, put in as it
 // is, in place of the dial. `href` makes the title a link, otherwise it's a button that fires
@@ -21,6 +21,12 @@
 // title and the actions, lined up down the list, under a header row of the labels. Below 640px they
 // wrap into a line under the chips, each with its label. setCards() reads the columns from the list;
 // cardHTML() takes them as `columns`. A figure's tone 'good' tints it, as the good chip.
+//
+// Trend: a list with columns can give CardList `trend` ({ width?, label? }) and each item its
+// `trend`, HTML put in as it is (a sparkline), in a column of that width just before the figures,
+// lined up down the list; `label` heads it. Below 640px it takes its own line under the chips.
+// setCards() reads it from the list; cardHTML() takes it as `trend`. The page makes the trend's
+// HTML say itself (an svg with role="img" and an aria-label, such as "Price over 90 days, falling").
 //
 // State follows one rule: hue says what kind of thing it is, weight says how much it needs you.
 //   state: 'action'   your process, needing you soon: a band, a ring, and the page's filled chip
@@ -77,8 +83,10 @@ export const figuresHTML = (figures = {}, columns = []) =>
   `</dl>`;
 
 /** The header row of the labels, for a list with columns. Hidden from screen readers: each figure says its own. */
-export const columnsHeadHTML = (columns = []) =>
-  `<div class="card-cols-head" aria-hidden="true"><div class="card-figures">${columns.map((c) => `<span class="card-figure-label ${alignOf(c)}">${esc(c.label)}</span>`).join('')}</div></div>`;
+export const columnsHeadHTML = (columns = [], trend) =>
+  `<div class="card-cols-head" aria-hidden="true">` +
+  (trend ? `<span class="card-figure-label card-trend-label">${esc(trend.label ?? '')}</span>` : '') +
+  `<div class="card-figures">${columns.map((c) => `<span class="card-figure-label ${alignOf(c)}">${esc(c.label)}</span>`).join('')}</div></div>`;
 
 export const cardHTML = (item, opts = {}) => {
   // "New: " is said with the title, since the dot before it is only drawn.
@@ -99,14 +107,15 @@ export const cardHTML = (item, opts = {}) => {
     `<div class="card-lead">${item.lead ?? dialHTML(item.score, { ...opts, text: item.scoreText })}</div>` +
     `<div class="card-head"><h${opts.level ?? 3} class="card-title">${title}</h${opts.level ?? 3}>${item.subtitle ? `<p class="card-sub">${esc(item.subtitle)}</p>` : ''}</div>` +
     (chips ? `<ul class="card-chips">${chips}</ul>` : '') +
+    (opts.columns?.length && opts.trend ? `<div class="card-trend">${item.trend ?? ''}</div>` : '') +
     (opts.columns?.length ? figuresHTML(item.figures, opts.columns) : '') +
     (actions ? `<div class="card-actions">${actions}</div>` : '') +
     `</article></li>`
   );
 };
 
-export const placeholdersHTML = (n, columns = 0) => {
-  const figures = columns ? `<div class="card-figures">${'<div class="card-figure right"><span class="bar"></span></div>'.repeat(columns)}</div>` : '';
+export const placeholdersHTML = (n, columns = 0, trend = false) => {
+  const figures = columns ? `${trend ? '<div class="card-trend"><span class="bar trend"></span></div>' : ''}<div class="card-figures">${'<div class="card-figure right"><span class="bar"></span></div>'.repeat(columns)}</div>` : '';
   return Array.from({ length: n }, () => `<li class="card-item placeholder" aria-hidden="true"><div class="card"><div class="card-lead"><span class="score-dial none"></span></div><div class="card-head"><span class="bar wide"></span><span class="bar"></span></div><ul class="card-chips"><li class="bar chip"></li><li class="bar chip"></li></ul>${figures}</div></li>`).join('');
 };
 
@@ -117,13 +126,17 @@ const columnsOf = (root) => {
     return undefined;
   }
 };
-const opts = (root) => ({ good: Number(root.dataset.good ?? 7), warning: Number(root.dataset.warning ?? 5), max: Number(root.dataset.max ?? 10), level: Number(root.dataset.level ?? 3), columns: columnsOf(root) });
+const trendOf = (root) => root.dataset.trend !== undefined;
+const opts = (root) => ({ good: Number(root.dataset.good ?? 7), warning: Number(root.dataset.warning ?? 5), max: Number(root.dataset.max ?? 10), level: Number(root.dataset.level ?? 3), columns: columnsOf(root), trend: trendOf(root) });
+
+/** The trend column's width as CSS: a number is pixels; a length in px, rem, em or ch passes; else 132px. */
+export const trendWidth = (w) => (typeof w === 'number' && w > 0 ? `${w}px` : typeof w === 'string' && /^\d+(\.\d+)?(px|rem|em|ch)$/.test(w.trim()) ? w.trim() : '132px');
 const wrapOf = (root) => root.closest('.card-list-wrap');
 
 /** 'loading' shows placeholder cards (after 300ms), 'empty' and 'failed' their slots, 'ready' the cards. */
 export const setCardState = (root, state, { cards = 4 } = {}) => {
   if (state === 'loading') {
-    root.innerHTML = placeholdersHTML(cards, columnsOf(root)?.length ?? 0);
+    root.innerHTML = placeholdersHTML(cards, columnsOf(root)?.length ?? 0, trendOf(root));
     root.setAttribute('aria-busy', 'true');
   } else root.removeAttribute('aria-busy');
   const wrap = wrapOf(root);

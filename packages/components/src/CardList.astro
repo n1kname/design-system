@@ -14,7 +14,7 @@
  */
 import './controls.css';
 import './cardlist.css';
-import { cardHTML, placeholdersHTML, columnsHeadHTML } from './cardlist.js';
+import { cardHTML, placeholdersHTML, columnsHeadHTML, trendWidth } from './cardlist.js';
 
 interface Chip {
   icon?: string;
@@ -47,6 +47,8 @@ interface Item {
   href?: string;
   /** HTML in place of the dial (a photo, a figure, a sparkline), put in as it is. */
   lead?: string;
+  /** HTML in the list's trend column, just before the figures (a sparkline), put in as it is. */
+  trend?: string;
   /** By column key. A column the item has no figure for shows a dash. */
   figures?: Record<string, Figure>;
   score?: number | null;
@@ -82,21 +84,29 @@ interface Props {
   columns?: Column[];
   /** The header row of the column labels. Off: each figure shows its label above it instead. */
   columnHeader?: boolean;
+  /**
+   * A column for each item's `trend` (a sparkline) just before the figures, the same width down
+   * the list: `width` in px (or a px, rem, em or ch length), 132 by default; `label` heads it, such
+   * as "90 days". `true` for the defaults. Needs `columns`. New in 0.70.0.
+   */
+  trend?: boolean | { width?: number | string; label?: string };
   /** Starts with placeholder cards; setCards() or setCardState() ends it. */
   loading?: boolean;
   loadingCards?: number;
   id?: string;
 }
-const { items = [], label, good = 7, warning = 5, max = 10, level = 3, reveal = false, columns = [], columnHeader = true, loading = false, loadingCards = 4, id } = Astro.props;
+const { items = [], label, good = 7, warning = 5, max = 10, level = 3, reveal = false, columns = [], columnHeader = true, trend: trendProp, loading = false, loadingCards = 4, id } = Astro.props;
 const hasEmpty = Astro.slots.has('empty');
 const cols = columns.map(({ key, label, align }) => ({ key, label, ...(align ? { align } : {}) }));
-const html = loading ? placeholdersHTML(loadingCards, cols.length) : items.map((i) => cardHTML(i, { good, warning, max, level, columns: cols })).join('');
+const trend = cols.length && trendProp ? (trendProp === true ? {} : trendProp) : null;
+const html = loading ? placeholdersHTML(loadingCards, cols.length, !!trend) : items.map((i) => cardHTML(i, { good, warning, max, level, columns: cols, trend: !!trend })).join('');
+const style = [cols.length ? `--card-cols: ${cols.length}` : '', trend ? `--card-trend: ${trendWidth(trend.width)}` : ''].filter(Boolean).join('; ');
 const state = loading ? 'loading' : items.length === 0 && hasEmpty ? 'empty' : 'ready';
 ---
 
-<div class:list={['card-list-wrap', { 'has-columns': cols.length, 'cell-labels': cols.length && !columnHeader }]} data-state={state} style={cols.length ? `--card-cols: ${cols.length}` : undefined}>
-  {cols.length > 0 && columnHeader && <Fragment set:html={columnsHeadHTML(cols)} />}
-  <ul class:list={['card-list', { reveal }]} id={id} aria-label={label} data-card-list data-good={good} data-warning={warning} data-max={max} data-level={level} data-columns={cols.length ? JSON.stringify(cols) : undefined} aria-busy={loading ? 'true' : undefined} data-filled={items.length ? '' : undefined} set:html={html} />
+<div class:list={['card-list-wrap', { 'has-columns': cols.length, 'has-trend': trend, 'cell-labels': cols.length && !columnHeader }]} data-state={state} style={style || undefined}>
+  {cols.length > 0 && columnHeader && <Fragment set:html={columnsHeadHTML(cols, trend)} />}
+  <ul class:list={['card-list', { reveal }]} id={id} aria-label={label} data-card-list data-good={good} data-warning={warning} data-max={max} data-level={level} data-columns={cols.length ? JSON.stringify(cols) : undefined} data-trend={trend ? '' : undefined} aria-busy={loading ? 'true' : undefined} data-filled={items.length ? '' : undefined} set:html={html} />
   {hasEmpty && <div class="state empty" data-state-for="empty"><slot name="empty" /></div>}
   {Astro.slots.has('failed') && <div class="state failed" data-state-for="failed"><slot name="failed" /></div>}
 </div>
