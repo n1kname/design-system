@@ -1,6 +1,8 @@
 // A sparkline: a small chart beside a figure, for the shape of its recent run and nothing more.
 // Bars, a line or an area, from zero, with a reference dashed across it when it falls inside, such
-// as a benchmark or a target. No axes, no labels, no pointer: the figure beside it says the number.
+// as a benchmark or a target. No axes and no labels: the figure beside it says the number. A hover
+// that says one step's figure is pointerSpark() in ./pointer.mjs, which reads the scale this puts on
+// the svg (data-lo, data-hi, data-count), so the geometry lives here once.
 //
 // Output is an SVG string with classes, not colours: ./spark.css colours it from `--tone` on the
 // spark or any parent, so a card sets its tone once for its badge and its spark. A string, so the
@@ -16,6 +18,33 @@ const n = (v) => +v.toFixed(2);
 const has = (v) => typeof v === 'number' && Number.isFinite(v);
 
 export const SPARK_KINDS = ['bar', 'line', 'area'];
+
+// Where things stand inside a spark: padding left, right, top, bottom, then step i across and value
+// v up. Shared by sparkline() and by sparkScale(), which the pointer uses, so the two can't differ.
+const PAD = [2, 2, 4, 2];
+const frame = ({ kind, width, height, count, lo, hi }) => {
+  const [l, r, t, b] = PAD;
+  const iw = width - l - r;
+  const ih = height - t - b;
+  const band = iw / count;
+  const step = count > 1 ? iw / (count - 1) : 0;
+  return {
+    l, r, iw, band,
+    y: (v) => t + ih - ((v - lo) / (hi - lo || 1)) * ih,
+    // A bar's middle, or a point along a line; one value alone sits in the middle.
+    x: (i) => (kind === 'bar' ? l + band * i + band / 2 : count > 1 ? l + step * i : l + iw / 2),
+  };
+};
+
+// The scale of a spark already drawn, read from its svg: { kind, count, lo, hi, x(i), y(v) } in the
+// svg's own units (its viewBox). For the pointer; a spark from before 0.17 has none, so null.
+export const sparkScale = (svg) => {
+  const a = (k) => svg.getAttribute(k);
+  if (a('data-count') === null) return null;
+  const s = { kind: a('data-kind'), count: +a('data-count'), lo: +a('data-lo'), hi: +a('data-hi'), width: +a('width'), height: +a('height') };
+  const f = frame(s);
+  return { ...s, x: f.x, y: f.y };
+};
 
 // values: numbers, oldest first; a missing one (null) is a gap. kind: 'bar', 'line' or 'area'.
 // reference: a value dashed across, drawn only when it falls inside the scale. width and height in
@@ -37,16 +66,9 @@ export const sparkline = (values, { kind = 'bar', reference, width = 72, height 
   const spread = Math.max(...shown) - Math.min(...shown) || Math.abs(shown[0]) || 1;
   const lo = own ? Math.min(...shown) - spread * 0.1 : Math.min(0, ...shown);
   const hi = own ? Math.max(...shown) + spread * 0.1 : Math.max(0, ...shown) * 1.05 || 1;
-  const [l, r, t, b] = [2, 2, 4, 2];
-  const iw = width - l - r;
-  const ih = height - t - b;
-  const y = (v) => t + ih - ((v - lo) / (hi - lo || 1)) * ih;
+  const { l, r, band, y, x: xAt } = frame({ kind, width, height, count: values.length, lo, hi });
   // What bars stand on and an area closes on: zero, or the scale's foot when zero is below it.
   const base = y(Math.max(lo, Math.min(0, hi)));
-  // Where step i stands across: a bar's middle, or a point along a line.
-  const band = iw / values.length;
-  const step = values.length > 1 ? iw / (values.length - 1) : 0;
-  const xAt = (i) => (kind === 'bar' ? l + band * i + band / 2 : values.length > 1 ? l + step * i : l + iw / 2);
   const line = (pts) => pts.map(([px, py], i) => `${i ? 'L' : 'M'}${n(px)} ${n(py)}`).join('');
   const runsOf = (vs) => {
     const runs = [];
@@ -81,5 +103,6 @@ export const sparkline = (values, { kind = 'bar', reference, width = 72, height 
   }
   const ref = has(reference) && reference <= hi && reference >= lo ? `<line class="spark-ref" x1="${l}" x2="${width - r}" y1="${n(y(reference))}" y2="${n(y(reference))}"/>` : '';
   const a11y = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
-  return `<svg class="spark" data-kind="${kind}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" ${a11y}>${ref}${behind}${marks}</svg>`;
+  const scale = `data-count="${values.length}" data-lo="${+lo.toPrecision(12)}" data-hi="${+hi.toPrecision(12)}"`;
+  return `<svg class="spark" data-kind="${kind}" ${scale} width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" ${a11y}>${ref}${behind}${marks}</svg>`;
 };

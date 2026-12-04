@@ -26,6 +26,8 @@
 //     box.replaceChildren(Plot.plot({ ...bars({ ...spec, pointer: false }, width) }));
 //     pointer(box, { rows, x: 'month', series, format: (v) => `${v} h`, label: (r) => r.month });
 
+import { sparkScale } from './spark.mjs';
+
 const el = (tag, cls, parent) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -364,4 +366,71 @@ export const pointerDonut = (root, { parts, format = String, share = true }) => 
     n.addEventListener('pointerleave', () => p.leave());
   });
   keys(root, parts.length, () => at, (i) => show(i, true), () => p.leave());
+};
+
+// A sparkline (./spark.mjs) already in the page: a dot on the step nearest the pointer and a small
+// card above it, the step's name quiet and its figure bold. Steps without a value are passed over.
+// box: the element holding the spark's svg; it becomes the card's frame (position: relative), so
+// nothing round it should clip what sits just above it. values: the values the spark was drawn
+// from. label: (i) → the step's name, such as its date. format: (value) → text. extra: (i) → more
+// for the card, as for pointer().
+//
+// Mouse and touch only, on purpose: no focus, no keys and no live region. A spark sits beside the
+// figure it shows, often in a row that is itself the button to a full chart, which has the
+// keyboard pointer; a tab stop in every row of a long list would only be in the way. So the card
+// stays aria-hidden, as the spark is. It takes no clicks: a click on the spark still reaches the
+// row. On touch, a press and a sideways drag steps along it, and the page still scrolls up and down.
+//
+// The card glides on the spring as pointer()'s does, fades fast, and keeps still under reduced
+// motion. It goes above the point, or below it when the window has no room above, and keeps
+// inside the window; it never covers the dot.
+//
+//     box.innerHTML = sparkline(days, { kind: 'line', zero: false, last: true, width: 112, height: 32 });
+//     pointerSpark(box, { values: days, label: (i) => dateOf(i), format: (v) => euro(v) });
+export const pointerSpark = (box, { values, label = (i) => String(i + 1), format = String, extra = () => [] }) => {
+  const svg = box.querySelector('svg.spark');
+  const scale = svg && sparkScale(svg);
+  if (!scale) return;
+  const steps = values.map((v, i) => (typeof v === 'number' && Number.isFinite(v) && i < scale.count ? i : -1)).filter((i) => i >= 0);
+  if (!steps.length) return;
+  const l = layer(box);
+  l.classList.add('chart-pointer-small');
+  const dot = el('div', 'chart-pointer-dot', l);
+  const card = el('div', 'chart-pointer-card chart-pointer-compact', l);
+  box.style.touchAction = 'pan-y';
+  const p = presence(l);
+  // The svg's own units to the box's pixels and back, through the svg's own transform, so a spark
+  // stretched by CSS (as CardList's trend column does, with the aspect kept) still lines up.
+  const toBox = (vx, vy) => {
+    const m = svg.getScreenCTM();
+    const b = box.getBoundingClientRect();
+    const q = new DOMPoint(vx, vy).matrixTransform(m);
+    return [q.x - b.left, q.y - b.top];
+  };
+  const nearest = (clientX) => {
+    const vx = new DOMPoint(clientX, 0).matrixTransform(svg.getScreenCTM().inverse()).x;
+    return steps.reduce((a, i) => (Math.abs(scale.x(i) - vx) < Math.abs(scale.x(a) - vx) ? i : a));
+  };
+  const show = (i) => {
+    const v = values[i];
+    card.innerHTML = words(label(i), [{ value: format(v) }], extra(i) ?? []);
+    // A bar's dot sits on its top; a line's on the line.
+    const [px, py] = toBox(scale.x(i), scale.y(v));
+    dot.style.transform = `translate(${px}px, ${py}px)`;
+    const b = box.getBoundingClientRect();
+    const cw = card.offsetWidth;
+    const ch = card.offsetHeight;
+    const gap = 8;
+    // Centred over the point, slid along to stay inside the window.
+    const cx = Math.min(Math.max(px - cw / 2, gap - b.left), innerWidth - gap - b.left - cw);
+    const above = py - gap - ch;
+    const cy = b.top + above >= gap ? above : py + gap;
+    card.style.transform = `translate(${cx}px, ${cy}px)`;
+    p.show();
+  };
+  box.onpointermove = (e) => show(nearest(e.clientX));
+  box.onpointerdown = (e) => show(nearest(e.clientX));
+  box.onpointerleave = () => p.leave();
+  box.onpointercancel = () => p.leave();
+  box.onpointerup = (e) => e.pointerType !== 'mouse' && p.leave();
 };

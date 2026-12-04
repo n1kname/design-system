@@ -118,6 +118,35 @@
   text-align: center;
 }
 
+/* Over a sparkline (pointerSpark): the same card, smaller, and a smaller dot in the spark's tone. */
+.chart-pointer-compact {
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+/* Over the rows after it in a list, which may be positioned too. */
+.chart-pointer-small {
+  z-index: 2;
+}
+
+.chart-pointer-compact .chart-pointer-title {
+  margin-bottom: 0 !important;
+}
+
+.chart-pointer-compact .chart-pointer-one {
+  font-size: var(--text-caption);
+}
+
+.chart-pointer-small .chart-pointer-dot {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: var(--tone, var(--c-chart-1));
+  box-shadow: 0 0 0 1.5px var(--card-bg, var(--c-surface));
+}
+
 /* In front of the chart: a rule through the step and a dot on the bar's top or the line. */
 .chart-pointer-rule {
   width: 1px;

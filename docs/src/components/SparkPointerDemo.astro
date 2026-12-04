@@ -1,0 +1,108 @@
+---
+// A sparkline with its pointer, in rows that are buttons, as in a price list. Synthetic prices,
+// thirty days from 1 November, nobody's real ones.
+import { sparkline } from '@n1kname/charts/spark';
+import '@n1kname/charts/spark.css';
+import '@n1kname/charts/pointer.css';
+
+const wave = (base, swing, dip, gaps = []) =>
+  Array.from({ length: 30 }, (_, i) => (gaps.includes(i) ? null : +(base + swing * Math.sin(i / 4) - (i > 20 ? dip : 0)).toFixed(2)));
+const ROWS = [
+  { name: 'Oat drink, 1 litre', values: wave(1.89, 0.12, 0.3), target: 1.6 },
+  { name: 'Coffee beans, 500 g', values: wave(7.49, 0.4, 0, [9, 10, 11]), target: 6.99 },
+  { name: 'Dish soap, 750 ml', values: wave(2.29, 0.08, 0.2), target: 2.0 },
+];
+const euro = (v) => `€ ${v.toFixed(2).replace('.', ',')}`;
+---
+
+<div class="not-content spark-pointer-demo">
+  <ul>
+    {
+      ROWS.map((r) => (
+        <li>
+          <button type="button" data-name={r.name}>
+            <span class="name">{r.name}</span>
+            <span class="trend" data-values={JSON.stringify(r.values)} style="--tone: var(--c-chart-1)">
+              <Fragment set:html={sparkline(r.values, { kind: 'line', zero: false, last: true, reference: r.target, width: 112, height: 32 })} />
+            </span>
+            <span class="figure">{euro(r.values.findLast((v) => v !== null))}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="opened" aria-live="polite">Point at a spark for one day's price. A click still opens the row.</p>
+</div>
+
+<script>
+  import { pointerSpark } from '@n1kname/charts/pointer';
+
+  const start = Date.UTC(2026, 10, 1);
+  const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const euro = (v: number) => `€ ${v.toFixed(2).replace('.', ',')}`;
+  for (const box of document.querySelectorAll<HTMLElement>('.spark-pointer-demo .trend')) {
+    pointerSpark(box, { values: JSON.parse(box.dataset.values!), label: (i) => day.format(start + i * 864e5), format: euro });
+  }
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.spark-pointer-demo button')) {
+    b.addEventListener('click', () => (document.querySelector('.spark-pointer-demo .opened')!.textContent = `Opened ${b.dataset.name}.`));
+  }
+</script>
+
+<style>
+  .spark-pointer-demo ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    background: var(--c-surface);
+  }
+
+  .spark-pointer-demo li + li {
+    border-top: 1px solid var(--c-border);
+  }
+
+  .spark-pointer-demo button {
+    display: grid;
+    grid-template-columns: 1fr 112px 4.5rem;
+    align-items: center;
+    gap: var(--sp-4);
+    width: 100%;
+    padding: var(--sp-3) var(--sp-4);
+    border: 0;
+    background: none;
+    color: var(--c-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .spark-pointer-demo button:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
+    border-radius: var(--radius-lg);
+  }
+
+  .spark-pointer-demo .figure {
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spark-pointer-demo .opened {
+    margin-top: var(--sp-2);
+    color: var(--c-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  @media (max-width: 480px) {
+    .spark-pointer-demo button {
+      grid-template-columns: 1fr 4.5rem;
+    }
+
+    .spark-pointer-demo .trend {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

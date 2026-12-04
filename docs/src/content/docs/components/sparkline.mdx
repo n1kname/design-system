@@ -4,6 +4,7 @@ description: "A small chart beside a figure, for the shape of its recent run: ba
 ---
 
 import SparkDemo from '../../../components/SparkDemo.astro';
+import SparkPointerDemo from '../../../components/SparkPointerDemo.astro';
 
 <SparkDemo />
 
@@ -42,7 +43,10 @@ To show the shape of a figure's recent run beside the figure itself, such as the
 
 ## States
 
-It has no states. Draw it again when the values change.
+- **At rest.** Draw it again when the values change.
+- **Pointed at,** with `pointerSpark()` from `@n1kname/charts/pointer`: a dot on the nearest day with a value and a small card above it, the day quiet and the figure bold. Days without a value are passed over. A click still reaches the row around it.
+
+<SparkPointerDemo />
 
 ## Tokens
 
@@ -52,6 +56,7 @@ It has no states. Draw it again when the values change.
 
 - **Hidden by default.** The figure beside it says the number, so the spark adds nothing a screen reader needs.
 - **With `label`,** it is an image with that name, for a spark that says something the figure doesn't, such as "rising since March".
+- **The pointer is for mouse and touch only.** It adds no tab stop and no keys, and its card is hidden from screen readers, as the spark is. A spark usually sits in a row that opens a full chart, and that chart has the keyboard pointer. A tab stop in every row of a long list would only be in the way.
 
 ## Content
 
@@ -79,6 +84,15 @@ import '@n1kname/charts/spark.css';
 
 card.style.setProperty('--tone', 'var(--c-status-good)');
 card.querySelector('.head').insertAdjacentHTML('beforeend', sparkline(monthly, { kind: 'bar', reference: 8500 }));
+```
+
+With the pointer, on a spark already in the page. `values` are the ones it was drawn from:
+
+```js wrap
+import { pointerSpark } from '@n1kname/charts/pointer';
+import '@n1kname/charts/pointer.css';
+
+pointerSpark(cell, { values: days, label: (i) => dateOf(i), format: (v) => euro(v) });
 ```
 
 In an Astro page, at build time:

@@ -1,7 +1,7 @@
 // Synthetic values only.
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { sparkline } from './spark.mjs';
+import { sparkline, sparkScale } from './spark.mjs';
 
 const svg = (html) => parseHTML(`<div>${html}</div>`).document.querySelector('svg');
 
@@ -89,4 +89,24 @@ assert.ok(Number(keepBars.querySelector('rect').getAttribute('height')) > 30, 'b
 // Size.
 const big = svg(sparkline([1, 2], { width: 120, height: 32 }));
 assert.equal(big.getAttribute('viewBox'), '0 0 120 32');
+// The scale on the svg, for the pointer: it must put each step exactly where the spark drew it.
+const near = (a, b) => Math.abs(a - b) < 0.02;
+const run = [0.61, 0.58, null, 0.55, 0.6, 0.57];
+const drawn = svg(sparkline(run, { kind: 'line', zero: false, last: true, width: 112, height: 32, reference: 0.59 }));
+const sc = sparkScale(drawn);
+assert.equal(sc.count, run.length);
+assert.equal(sc.kind, 'line');
+const pts = [...drawn.querySelectorAll('.spark-stroke')].flatMap((p) => p.getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g).map((xy) => xy.split(' ').map(Number)));
+const want = run.map((v, i) => [i, v]).filter(([, v]) => v !== null);
+assert.equal(pts.length, want.length);
+want.forEach(([i, v], k) => assert.ok(near(sc.x(i), pts[k][0]) && near(sc.y(v), pts[k][1]), `step ${i} where the line has it`));
+const end = drawn.querySelector('.spark-last');
+assert.ok(near(sc.x(5), +end.getAttribute('cx')) && near(sc.y(0.57), +end.getAttribute('cy')), 'the newest dot where the scale has it');
+const barSvg = svg(sparkline([4, 8, 2], { kind: 'bar' }));
+const bs = sparkScale(barSvg);
+const tops = [...barSvg.querySelectorAll('rect')].map((r) => [+r.getAttribute('x') + +r.getAttribute('width') / 2, +r.getAttribute('y')]);
+[4, 8, 2].forEach((v, i) => assert.ok(near(bs.x(i), tops[i][0]) && near(bs.y(v), tops[i][1]), `bar ${i}'s top where the scale has it`));
+const padded = sparkScale(svg(sparkline([1, 2], { compare: [1, 2, 3, 4] })));
+assert.equal(padded.count, 4, 'a longer compare run widens the steps');
+assert.equal(sparkScale(parseHTML('<svg class="spark"></svg>').document.querySelector('svg')), null, 'an older spark has no scale');
 console.log('spark: all assertions pass');
