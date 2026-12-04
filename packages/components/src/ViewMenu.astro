@@ -102,16 +102,16 @@ const panelId = `${id ?? 'view-menu'}-panel`;
       0 12px 32px oklch(0 0 0 / 0.22);
   }
 
-  /* A Segmented in the panel spans it, its options sharing the width (a longer label takes more),
-   * and scrolls sideways rather than wrap a label when a phone is too narrow for them. */
+  /* A Segmented in the panel spans it, its options in equal columns, so every row splits the same
+   * way and each label has room round it. Where a phone is too narrow for that, a column keeps its
+   * label's width, and the row scrolls sideways rather than wrap a label. */
   .vm-panel :global(.segmented) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
-  }
-
-  .vm-panel :global(.segmented > button) {
-    flex: 1 1 0;
   }
 
   .vm-panel:popover-open {

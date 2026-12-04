@@ -18,7 +18,7 @@ const { label, options, value = options[0]?.value ?? null, id } = Astro.props;
 
 <div class="segmented" role="group" aria-label={label} id={id} data-segmented>
   <span class="marker" aria-hidden="true"></span>
-  {options.map((o) => <button type="button" data-value={o.value} aria-pressed={String(o.value === value)}>{o.label}</button>)}
+  {options.map((o) => <button type="button" data-value={o.value} data-label={o.label} aria-pressed={String(o.value === value)}>{o.label}</button>)}
 </div>
 
 <script>
@@ -49,8 +49,14 @@ const { label, options, value = options[0]?.value ?? null, id } = Astro.props;
       0 1px 2px rgb(0 0 0 / 0.08);
   }
 
+  /* A column, so the hidden copy of the label at 600 under it (::after) sets the width: choosing
+   * an option makes its label bold without making it, or the row, any wider. */
   button {
     position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     min-height: 34px;
     padding: 0 var(--sp-3);
     border: 0;
@@ -62,6 +68,16 @@ const { label, options, value = options[0]?.value ?? null, id } = Astro.props;
     white-space: nowrap;
     cursor: pointer;
     transition: color var(--motion-hover) var(--ease-hover);
+  }
+
+  button::after {
+    content: attr(data-label);
+    height: 0;
+    overflow: hidden;
+    font-weight: 600;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
   }
 
   button[aria-pressed='true'] {

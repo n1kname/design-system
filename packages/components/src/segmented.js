@@ -17,9 +17,12 @@ export const wireSegmented = (root) => {
     if (!on) return;
     const r = root.getBoundingClientRect();
     const b = on.getBoundingClientRect();
+    // Measured while something round it scales (a ViewMenu panel opening), the rects are scaled
+    // too; dividing by that scale gives the marker its resting size.
+    const k = r.width / root.offsetWidth || 1;
     marker.style.transition = animate && !reduced() ? `transform ${ms('--motion-spring', 340)}ms ${token('--ease-spring', 'ease-out')}, width ${ms('--motion-base', 180)}ms ${token('--ease-out', 'ease-out')}` : 'none';
-    marker.style.width = `${b.width}px`;
-    marker.style.transform = `translateX(${b.left - r.left - root.clientLeft - 3}px)`;
+    marker.style.width = `${b.width / k}px`;
+    marker.style.transform = `translateX(${(b.left - r.left) / k - root.clientLeft - 3}px)`;
   };
   root.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-value]');
