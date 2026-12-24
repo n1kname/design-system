@@ -1,0 +1,95 @@
+---
+title: "Icon table"
+description: "Icons compared in rows: one set in several versions, or each thing's icon before and after, at the size they are used."
+---
+
+import IconTable from '@n1kname/components/IconTable.astro';
+import { ICONS } from '@n1kname/components/icons';
+
+export const line = (name, width = 2) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+
+<div class="not-content">
+  <IconTable
+    title="A library app's icons, before and after"
+    columns={['Before', 'After']}
+    rows={[
+      { label: 'Search', sub: 'nav.search', cells: [line('search', 1), line('search')] },
+      { label: 'Opening hours', sub: 'branch.hours', cells: [{ icon: line('calendar', 1), tag: 'showed a calendar', tone: 'critical', label: 'A calendar' }, line('clock')] },
+      { label: 'Events', sub: 'branch.events', cells: [{ tag: 'no icon', label: 'No icon' }, line('users')] },
+      { label: 'Contact', sub: 'help.*', cells: [{ icon: line('mail', 1), tag: 'one icon for all', tone: 'warning', label: 'A letter' }, [line('mail'), line('message-circle'), line('headphones')]] },
+    ]}
+    sizes={[16, 24, 32]}
+    size={24}
+    caption="A made-up example."
+  />
+</div>
+
+## What it's for
+
+Icons compared in rows, small: one set in two or three versions (today's, a first try, the new one), or each thing's icon before and after, with a tag on what was wrong. For showing an icon redesign, where the point is how they read at the size they're used.
+
+## When not to use it
+
+- **A whole set to show off,** each with its name. Use [Icon grid](/components/icon-grid/).
+- **Choosing an icon,** or using one in a page. Use [Icon](/components/icons/).
+- **Anything that isn't icons.** Use a [Data table](/components/data-table/) or [Compare cards](/components/compare-cards/).
+
+## Anatomy
+
+- **Plate:** the surface with a hairline, as a specimen sheet.
+- **Controls:** optional, over the table: a size switch, and a line weight slider.
+- **Column headings:** optional, one per column of cells.
+- **Row heading:** a name in bold and an optional line under it, such as a code, in the mono face.
+- **Cell:** one icon or a few. With none, a dashed square holds the place. A tag can follow.
+
+## Variants
+
+| Tag tone | For |
+|---|---|
+| `critical` | Wrong: the icon of something else |
+| `warning` | Too broad: one icon for several things |
+| `quiet` | Missing, or a plain note |
+
+`sizes` adds the switch, with `size` as the one shown first. `weight` adds the slider for icons drawn with one pen (see [Icon grid](/components/icon-grid/)).
+
+## States
+
+- **Without script:** no controls; the icons show at `size` with their own line.
+- **Size switched:** every icon in the table takes the size at once.
+- **Narrow:** below 560px wide each row stacks, with its column's name over each cell.
+- **Forced colours:** tags get a border in the system's text colour.
+
+## Tokens
+
+`--c-surface`, `--c-border`, `--c-border-strong` (the dashed square), `--c-text`, `--c-text-secondary`, `--c-text-muted`, `--c-status-critical` and `--c-status-warning` (tags), `--c-surface-sunken`, `--c-accent` (the slider), `--font-mono`, `--text-body-sm`, `--text-caption`, `--radius-sm`, `--radius-lg`, `--radius-full`.
+
+## Keyboard and screen reader
+
+- **A real table,** named by `title`, with column and row headings. Each icon is hidden; its cell says what it shows (`label`), or else the row and column it is in.
+- **The size switch** is a group of buttons, the chosen one pressed; **the slider** is a range input with its value next to it.
+
+## Content
+
+- **Rows:** the thing's name, as people say it; the code under it for the experts.
+- **Tags:** two or three words on what was wrong: "showed CCS 2", "no icon".
+- **Labels:** say what the icon shows, not that it is an icon.
+
+## Status
+
+New. Used by a portfolio, for an icon redesign before and after. Since 0.71.0.
+
+## Code
+
+```astro wrap
+---
+import IconTable from '@n1kname/components/IconTable.astro';
+---
+
+<IconTable
+  title="Before and after"
+  columns={['Before', 'After']}
+  rows={[{ label: 'Search', cells: [oldSvg, newSvg] }]}
+  sizes={[16, 24]}
+/>
+```

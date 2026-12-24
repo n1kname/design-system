@@ -1,0 +1,300 @@
+---
+/**
+ * Icons compared in rows: the same icons in two or three versions, or each thing's icon before and
+ * after. A row is a name with a line under it, then a cell per column. A cell holds one icon or a
+ * few, an empty dashed square where there was none, and a short tag on what was wrong.
+ *
+ * Shown at the size they are used, 24 px by default, because an icon is judged small, next to its
+ * neighbours, never on its own at 400%. `sizes` adds a switch between sizes, and `weight` a slider
+ * for the line of icons drawn with one pen (see Icon grid).
+ *
+ * A real table, on a plate: a row heading and its cells, read in order, each icon named by its
+ * cell's label or the column it is in. Below 560px wide each row stacks, its cells named over them.
+ */
+import { iconSvg } from './parts/iconSvg';
+import IconControls from './parts/IconControls.astro';
+
+type Tone = 'critical' | 'warning' | 'quiet';
+
+interface CellObject {
+  /** One icon or a few: whole SVGs, or 24 × 24 inner markup. Leave it out for none. */
+  icon?: string | string[];
+  /** What the cell shows, for a screen reader, such as "the CCS 2 icon". */
+  label?: string;
+  /** A few words next to it, such as "showed Type 2". */
+  tag?: string;
+  tone?: Tone;
+}
+
+type Cell = string | null | CellObject;
+
+interface Row {
+  label: string;
+  /** Under the label, smaller: a code, a date. */
+  sub?: string;
+  cells: Cell[];
+}
+
+interface Props {
+  /** What the table compares, for a screen reader and as its caption when there is no other. */
+  title: string;
+  /** A heading per cell column. */
+  columns?: string[];
+  rows: Row[];
+  /** In px. The first of `sizes` when they are given. */
+  size?: number;
+  sizes?: number[];
+  /** A line weight slider. true for 1 to 3, starting at 2. */
+  weight?: boolean | { min: number; max: number; step: number; value: number };
+  caption?: string;
+  class?: string;
+}
+
+const { title, columns = [], rows, sizes = [], weight, caption, class: className } = Astro.props;
+const size = Astro.props.size ?? sizes[0] ?? 24;
+const w = weight === true ? { min: 1, max: 3, step: 0.25, value: 2 } : weight || null;
+const n = Math.max(columns.length, ...rows.map((r) => r.cells.length));
+const cell = (c: Cell): CellObject => (c === null ? {} : typeof c === 'string' ? { icon: c } : c);
+---
+
+<figure
+  class:list={['icon-table', className]}
+  data-icon-specimen
+  style={`--icon: ${size}px; --lw: ${w?.value ?? 2}px; --n: ${n}`}
+>
+  <div class="plate">
+    <IconControls sizes={sizes} size={size} weight={w} />
+    <table>
+      <caption class="sr">{title}</caption>
+      {
+        columns.length > 0 && (
+          <thead>
+            <tr>
+              <td />
+              {columns.map((c) => <th scope="col">{c}</th>)}
+            </tr>
+          </thead>
+        )
+      }
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <th scope="row">
+                <span class="name">{r.label}</span>
+                {r.sub && <span class="sub">{r.sub}</span>}
+              </th>
+              {Array.from({ length: n }, (_, k) => {
+                const c = cell(r.cells[k] ?? null);
+                const icons = c.icon === undefined ? [] : Array.isArray(c.icon) ? c.icon : [c.icon];
+                return (
+                  <td data-col={columns[k]}>
+                    <span class="icons">
+                      {icons.length === 0 ? (
+                        <span class="none" aria-hidden="true" />
+                      ) : (
+                        icons.map((svg) => <span class="i" set:html={iconSvg(svg)} />)
+                      )}
+                      <span class="sr">{c.label ?? (icons.length === 0 ? 'None' : `${r.label}${columns[k] ? `, ${columns[k]}` : ''}`)}</span>
+                      {c.tag && (
+                        <span class="tag" data-tone={c.tone ?? 'quiet'}>
+                          {c.tag}
+                        </span>
+                      )}
+                    </span>
+                  </td>
+                );
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .icon-table {
+    min-width: 0;
+    margin: var(--sp-7) 0;
+  }
+
+  .plate {
+    container-type: inline-size;
+    padding: var(--sp-5);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  tbody tr + tr > * {
+    border-top: 1px solid var(--c-border);
+  }
+
+  thead th {
+    padding-top: 0;
+    font-size: var(--text-caption);
+    font-weight: 600;
+    color: var(--c-text-secondary);
+  }
+
+  tbody th {
+    width: 34%;
+    font-weight: 400;
+  }
+
+  .name {
+    display: block;
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+    font-weight: 600;
+    color: var(--c-text);
+  }
+
+  .sub {
+    display: block;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    color: var(--c-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .icons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+    color: var(--c-text);
+  }
+
+  .i {
+    display: inline-flex;
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+  }
+
+  .i :global(svg) {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .none {
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+    border: 1.5px dashed var(--c-border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 1px var(--sp-2);
+    border-radius: var(--radius-full);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tag[data-tone='critical'] {
+    background: color-mix(in oklab, var(--c-status-critical) 14%, var(--c-surface));
+    color: color-mix(in oklab, var(--c-status-critical) 75%, var(--c-text));
+  }
+
+  .tag[data-tone='warning'] {
+    background: color-mix(in oklab, var(--c-status-warning) 18%, var(--c-surface));
+    color: color-mix(in oklab, var(--c-status-warning) 60%, var(--c-text));
+  }
+
+  .tag[data-tone='quiet'] {
+    background: var(--c-surface-sunken, var(--c-bg));
+    color: var(--c-text-secondary);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  figcaption {
+    margin-top: var(--sp-3);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    color: var(--c-text-muted);
+  }
+
+  /* Narrow: each row stacks, its cells named over them. */
+  @container (max-width: 560px) {
+    thead {
+      display: none;
+    }
+
+    table,
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+      width: auto;
+    }
+
+    tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2) var(--sp-5);
+      padding: var(--sp-3) 0;
+    }
+
+    tbody tr + tr {
+      border-top: 1px solid var(--c-border);
+    }
+
+    tbody tr + tr > * {
+      border-top: 0;
+    }
+
+    tbody th {
+      flex: 1 0 100%;
+      padding: 0;
+    }
+
+    td {
+      padding: 0;
+    }
+
+    td[data-col]::before {
+      content: attr(data-col);
+      display: block;
+      margin-bottom: var(--sp-1);
+      font-size: var(--text-caption);
+      font-weight: 600;
+      color: var(--c-text-secondary);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tag {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

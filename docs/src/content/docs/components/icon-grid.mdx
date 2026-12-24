@@ -1,0 +1,88 @@
+---
+title: "Icon grid"
+description: "An icon set, each icon with its name, in groups, with a size switch and a line weight slider."
+---
+
+import IconGrid from '@n1kname/components/IconGrid.astro';
+import { ICONS } from '@n1kname/components/icons';
+
+export const line = (name) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+
+export const dots = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h.01" stroke-width="4"/><path d="M12 12h.01" stroke-width="4"/><path d="M16 12h.01" stroke-width="4"/></svg>`;
+
+<div class="not-content">
+  <IconGrid
+    title="A library app's icons"
+    groups={[
+      { title: 'Finding', icons: [{ svg: line('search'), label: 'Search' }, { svg: line('map-pin'), label: 'Branch' }, { svg: line('calendar'), label: 'Events' }, { svg: line('clock'), label: 'Hours' }] },
+      { title: 'Talking to us', icons: [{ svg: line('mail'), label: 'Email' }, { svg: line('message-circle'), label: 'Chat' }, { svg: line('headphones'), label: 'Phone' }, { svg: dots, label: 'More', sub: 'pins as dots' }] },
+    ]}
+    sizes={[16, 24, 32, 48]}
+    size={32}
+    weight
+    caption="A made-up example. Move the slider: the dots in “More” grow with the line."
+  />
+</div>
+
+## What it's for
+
+A set of icons as it was made or handed over, each with its name, in groups. For a case or a handbook page that shows an icon family off, and lets the reader try it at other sizes and line weights.
+
+## When not to use it
+
+- **Comparing versions,** or before and after. Use [Icon table](/components/icon-table/).
+- **Picking an icon to use.** That's the [Icons](/components/icons/) page.
+
+## Anatomy
+
+- **Plate:** the surface with a hairline; no box around each icon, so the icons are what you see.
+- **Controls:** optional, at the top: a size switch, and a line weight slider.
+- **Groups:** an optional heading, then the icons in a grid that fills the width.
+- **Tile:** the icon at the chosen size, its name under it, and an optional line under that.
+
+## Variants
+
+`sizes` adds the switch, with `size` as the one shown first (32 by default). `weight` adds the slider: `true` for 1 to 3 in steps of 0.25, starting at 2, or your own `{ min, max, step, value }`.
+
+**One pen.** A line icon's root `stroke-width` becomes the variable `--lw`. Any part that sets its own width keeps its difference from it: a pin drawn as a dot (a line of almost zero length with a round cap, at width 4 on a line of 2) stays 2 wider than the line. So a thinner line makes the whole icon lighter, as Lucide's `stroke-width` does. Icons that are filled drawings, without a root stroke-width, stay as they are.
+
+## States
+
+- **Without script:** no controls; the icons show at `size` with their own line.
+- **Size switched:** the icons grow or shrink, quickly; under reduced motion, at once.
+- **Line moved:** every line icon in the grid follows, and the value shows next to the slider.
+
+## Tokens
+
+`--c-surface`, `--c-border`, `--c-text`, `--c-text-secondary`, `--c-text-muted`, `--c-accent` (the slider), `--text-caption`, `--radius-lg`, `--motion-base`, `--ease-out`.
+
+## Keyboard and screen reader
+
+- **A list per group,** named by its heading. Each icon is hidden; its name says what it is.
+- **The size switch** is a group of buttons, the chosen one pressed; **the slider** is a range input with its value next to it.
+
+## Content
+
+- **Names:** as people say them: "Type 2", "Household socket".
+- **Groups:** what the icons are for, two or three at most.
+- **Icons:** whole SVGs or 24 × 24 inner markup, in `currentColor`, so they follow the text colour and dark mode.
+
+## Status
+
+New. Used by a portfolio, for a set of connector icons. Since 0.71.0.
+
+## Code
+
+```astro wrap
+---
+import IconGrid from '@n1kname/components/IconGrid.astro';
+---
+
+<IconGrid
+  title="The set"
+  groups={[{ title: 'Finding', icons: [{ svg: searchSvg, label: 'Search' }] }]}
+  sizes={[16, 24, 32]}
+  weight
+/>
+```

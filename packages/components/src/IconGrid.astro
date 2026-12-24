@@ -1,0 +1,165 @@
+---
+/**
+ * A set of icons, each with its name: an icon family as it was handed over, in groups. For showing
+ * a set, not for picking from one.
+ *
+ * Open tiles on a plate, no box around each, so the icons are what you see. `sizes` adds a switch
+ * between sizes, and `weight` a slider for the line. A line icon is drawn with one pen: its line
+ * width is one variable, and parts that set their own width (a pin drawn as a dot) keep their
+ * difference from it, so a thinner line makes the whole icon lighter, as Lucide's stroke-width does.
+ * Icons that are filled drawings stay as they are.
+ *
+ * A list per group, each icon hidden from a screen reader and named by its label.
+ */
+import { iconSvg } from './parts/iconSvg';
+import IconControls from './parts/IconControls.astro';
+
+interface Item {
+  /** A whole SVG, or 24 × 24 inner markup. */
+  svg: string;
+  label: string;
+  /** Under the label, smaller. */
+  sub?: string;
+}
+
+interface Group {
+  title?: string;
+  icons: Item[];
+}
+
+interface Props {
+  /** What the set is, for a screen reader. */
+  title: string;
+  groups: Group[];
+  /** In px. The first of `sizes` when they are given. */
+  size?: number;
+  sizes?: number[];
+  /** A line weight slider. true for 1 to 3, starting at 2. */
+  weight?: boolean | { min: number; max: number; step: number; value: number };
+  caption?: string;
+  class?: string;
+}
+
+const { title, groups, sizes = [], weight, caption, class: className } = Astro.props;
+const size = Astro.props.size ?? sizes[0] ?? 32;
+const w = weight === true ? { min: 1, max: 3, step: 0.25, value: 2 } : weight || null;
+---
+
+<figure
+  class:list={['icon-grid', className]}
+  data-icon-specimen
+  aria-label={title}
+  style={`--icon: ${size}px; --lw: ${w?.value ?? 2}px`}
+>
+  <div class="plate">
+    <IconControls sizes={sizes} size={size} weight={w} />
+    {
+      groups.map((g) => (
+        <section>
+          {g.title && <h3>{g.title}</h3>}
+          <ul aria-label={g.title ?? title}>
+            {g.icons.map((icon) => (
+              <li>
+                <span class="i" set:html={iconSvg(icon.svg)} />
+                <span class="label">{icon.label}</span>
+                {icon.sub && <span class="sub">{icon.sub}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .icon-grid {
+    min-width: 0;
+    margin: var(--sp-7) 0;
+  }
+
+  .plate {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    padding: var(--sp-5);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .plate > :global(.icon-controls) {
+    margin-bottom: 0;
+  }
+
+  h3 {
+    margin: 0 0 var(--sp-3);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    font-weight: 600;
+    color: var(--c-text-secondary);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(6.5rem, calc(var(--icon) + var(--sp-5))), 1fr));
+    gap: var(--sp-5) var(--sp-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+  }
+
+  .i {
+    display: grid;
+    place-items: center;
+    width: var(--icon);
+    height: var(--icon);
+    margin-bottom: var(--sp-1);
+    color: var(--c-text);
+    transition: width var(--motion-base) var(--ease-out), height var(--motion-base) var(--ease-out);
+  }
+
+  .i :global(svg) {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .label {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    color: var(--c-text);
+    text-wrap: balance;
+  }
+
+  .sub {
+    margin-top: calc(-1 * var(--sp-1));
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    color: var(--c-text-muted);
+  }
+
+  figcaption {
+    margin-top: var(--sp-3);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    color: var(--c-text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .i {
+      transition: none;
+    }
+  }
+</style>

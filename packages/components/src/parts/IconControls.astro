@@ -1,0 +1,86 @@
+---
+/**
+ * The controls over an icon specimen: the size to show the icons at, and the line weight of the
+ * ones drawn with one pen. They set `--icon` and `--lw` on the specimen they sit in. Hidden until
+ * script runs, so without it the specimen simply shows its first size and its own line.
+ */
+import Segmented from '../Segmented.astro';
+
+interface Props {
+  sizes?: number[];
+  size: number;
+  weight?: { min: number; max: number; step: number; value: number } | null;
+}
+
+const { sizes = [], size, weight } = Astro.props;
+---
+
+{
+  (sizes.length > 1 || weight) && (
+    <div class="icon-controls" hidden data-icon-controls>
+      {sizes.length > 1 && (
+        <Segmented label="Icon size" options={sizes.map((s) => ({ value: String(s), label: `${s} px` }))} value={String(size)} />
+      )}
+      {weight && (
+        <label class="weight">
+          <span>Line</span>
+          <input type="range" min={weight.min} max={weight.max} step={weight.step} value={weight.value} />
+          <output>{weight.value}</output>
+        </label>
+      )}
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-icon-controls]').forEach((controls) => {
+    const fig = controls.closest<HTMLElement>('[data-icon-specimen]');
+    if (!fig) return;
+    controls.hidden = false;
+    // Segmented fires on itself, without bubbling.
+    controls.querySelector('[data-segmented]')?.addEventListener('segment-change', (e) => {
+      const v = (e as CustomEvent<{ value: string }>).detail.value;
+      fig.style.setProperty('--icon', `${v}px`);
+    });
+    const range = controls.querySelector<HTMLInputElement>('input[type=range]');
+    const out = controls.querySelector('output');
+    range?.addEventListener('input', () => {
+      fig.style.setProperty('--lw', `${range.value}px`);
+      if (out) out.textContent = range.value;
+    });
+  });
+</script>
+
+<style>
+  .icon-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3) var(--sp-5);
+    margin-bottom: var(--sp-5);
+  }
+
+  .icon-controls[hidden] {
+    display: none;
+  }
+
+  .weight {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-3);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    color: var(--c-text-secondary);
+  }
+
+  input {
+    width: 9rem;
+    accent-color: var(--c-accent);
+  }
+
+  output {
+    min-width: 2.5em;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-text);
+  }
+</style>

@@ -119,6 +119,8 @@ export default defineConfig({
             { label: 'Compare cards', link: '/components/compare-cards/' },
             { label: 'Personas', link: '/components/personas/' },
             { label: 'Tracks', link: '/components/tracks/' },
+            { label: 'Icon table', link: '/components/icon-table/' },
+            { label: 'Icon grid', link: '/components/icon-grid/' },
             { label: 'Section nav', link: '/components/section-nav/' },
             { label: 'Career map', link: '/components/career-map/' },
             { label: 'Tiers', link: '/components/tiers/' },
