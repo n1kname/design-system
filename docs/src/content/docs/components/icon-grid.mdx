@@ -43,7 +43,7 @@ A set of icons as it was made or handed over, each with its name, in groups. For
 
 ## Variants
 
-`sizes` adds the switch, with `size` as the one shown first (32 by default). `weight` adds the slider: `true` for 1 to 3 in steps of 0.25, starting at 2, or your own `{ min, max, step, value }`.
+`sizes` adds the switch, with `size` as the one shown first (32 by default). `line` sets the line of icons drawn with one pen (2 by default, so 1.5 for a lighter page). `weight` adds the slider: `true` for 1 to 3 in steps of 0.25, starting at `line`, or your own `{ min, max, step, value }`.
 
 **One pen.** A line icon's root `stroke-width` becomes the variable `--lw`. Any part that sets its own width keeps its difference from it: a pin drawn as a dot (a line of almost zero length with a round cap, at width 4 on a line of 2) stays 2 wider than the line. So a thinner line makes the whole icon lighter, as Lucide's `stroke-width` does. Icons that are filled drawings, without a root stroke-width, stay as they are.
 
@@ -70,7 +70,7 @@ A set of icons as it was made or handed over, each with its name, in groups. For
 
 ## Status
 
-New. Used by a portfolio, for a set of connector icons. Since 0.71.0.
+New. Used by a portfolio, for a set of connector icons. Since 0.71.0; `line` since 0.72.0.
 
 ## Code
 

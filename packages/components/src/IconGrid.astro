@@ -34,22 +34,24 @@ interface Props {
   /** In px. The first of `sizes` when they are given. */
   size?: number;
   sizes?: number[];
-  /** A line weight slider. true for 1 to 3, starting at 2. */
+  /** The line of icons drawn with one pen, in px, and where the slider starts. Default 2. */
+  line?: number;
+  /** A line weight slider. true for 1 to 3, starting at `line`. */
   weight?: boolean | { min: number; max: number; step: number; value: number };
   caption?: string;
   class?: string;
 }
 
-const { title, groups, sizes = [], weight, caption, class: className } = Astro.props;
+const { title, groups, sizes = [], weight, line = 2, caption, class: className } = Astro.props;
 const size = Astro.props.size ?? sizes[0] ?? 32;
-const w = weight === true ? { min: 1, max: 3, step: 0.25, value: 2 } : weight || null;
+const w = weight === true ? { min: 1, max: 3, step: 0.25, value: line } : weight || null;
 ---
 
 <figure
   class:list={['icon-grid', className]}
   data-icon-specimen
   aria-label={title}
-  style={`--icon: ${size}px; --lw: ${w?.value ?? 2}px`}
+  style={`--icon: ${size}px; --lw: ${w?.value ?? line}px`}
 >
   <div class="plate">
     <IconControls sizes={sizes} size={size} weight={w} />

@@ -44,15 +44,17 @@ interface Props {
   /** In px. The first of `sizes` when they are given. */
   size?: number;
   sizes?: number[];
-  /** A line weight slider. true for 1 to 3, starting at 2. */
+  /** The line of icons drawn with one pen, in px, and where the slider starts. Default 2. */
+  line?: number;
+  /** A line weight slider. true for 1 to 3, starting at `line`. */
   weight?: boolean | { min: number; max: number; step: number; value: number };
   caption?: string;
   class?: string;
 }
 
-const { title, columns = [], rows, sizes = [], weight, caption, class: className } = Astro.props;
+const { title, columns = [], rows, sizes = [], weight, line = 2, caption, class: className } = Astro.props;
 const size = Astro.props.size ?? sizes[0] ?? 24;
-const w = weight === true ? { min: 1, max: 3, step: 0.25, value: 2 } : weight || null;
+const w = weight === true ? { min: 1, max: 3, step: 0.25, value: line } : weight || null;
 const n = Math.max(columns.length, ...rows.map((r) => r.cells.length));
 const cell = (c: Cell): CellObject => (c === null ? {} : typeof c === 'string' ? { icon: c } : c);
 ---
@@ -60,7 +62,7 @@ const cell = (c: Cell): CellObject => (c === null ? {} : typeof c === 'string' ?
 <figure
   class:list={['icon-table', className]}
   data-icon-specimen
-  style={`--icon: ${size}px; --lw: ${w?.value ?? 2}px; --n: ${n}`}
+  style={`--icon: ${size}px; --lw: ${w?.value ?? line}px; --n: ${n}`}
 >
   <div class="plate">
     <IconControls sizes={sizes} size={size} weight={w} />
