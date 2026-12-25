@@ -70,3 +70,5 @@ The label on the accent fill is the dark ink in both themes, because white on th
 ## Browser parts
 
 The tokens' stylesheet also colours what the browser draws itself, so it follows the theme. The text caret and any native checkbox, radio, slider or progress bar take `text-accent`. The bright accent isn't used here: beside it, Chrome draws a native control's track dark in light mode. Scrollbars take `border-strong` on a clear track; their width stays the browser's. Selected text sits on the accent mixed 30% into the page, in the text colour. Nothing to import: it comes with the tokens.
+
+The light theme is declared as `color-scheme: only light`, so a reader who picks light keeps it. Without `only`, Safari's Adaptive Dark Mode and Chrome's automatic dark mode repaint the page in a dark grey that isn't ours (since tokens 0.11.3). The dark theme is our own, and browsers leave it alone.

@@ -111,7 +111,9 @@ ${lines(inGroup(light, 'z'))}
 
     /* colour — light */
 ${lines(inGroup(light, 'c'))}
-    color-scheme: light;
+    /* "only": a picked light theme stays light. Safari's Adaptive Dark Mode (27.3) and Chrome's
+     * auto dark otherwise repaint it when the system is dark. */
+    color-scheme: only light;
 }
 
 :root[data-theme="dark"] {
