@@ -62,7 +62,8 @@ const items = [
   },
   {
     id: 'oats', title: 'Oat drink, 1 L', subtitle: 'Corner Market', lead,
-    chips: [{ icon: 'shopping-basket', label: 'Groceries' }],
+    // A long label, to show it wrapping on a phone instead of running under the actions.
+    chips: [{ icon: 'shopping-basket', label: 'Groceries' }, { icon: 'tag', label: 'Second one at 40% off at Corner Market · €1,51' }],
     figures: { now: { value: '€1,89' }, target: { value: '€1,50' }, lowest: { value: '€1,39', sub: 'Sep 2023' } },
     actions,
   },

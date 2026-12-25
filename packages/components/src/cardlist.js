@@ -18,13 +18,14 @@
 //
 // Figures: a list whose cards share a few numbers (now, target, lowest) gives CardList `columns`,
 // [{ key, label, align? }], and each item its `figures` by key. They sit in columns between the
-// title and the actions, lined up down the list, under a header row of the labels. Below 640px they
-// wrap into a line under the chips, each with its label. setCards() reads the columns from the list;
+// title and the actions, lined up down the list, under a header row of the labels. Below 640px, and
+// in a list too narrow for them, they wrap into a line under the chips, each with its label. setCards() reads the columns from the list;
 // cardHTML() takes them as `columns`. A figure's tone 'good' tints it, as the good chip.
 //
 // Trend: a list with columns can give CardList `trend` ({ width?, label? }) and each item its
 // `trend`, HTML put in as it is (a sparkline), in a column of that width just before the figures,
-// lined up down the list; `label` heads it. Below 640px it takes its own line under the chips.
+// lined up down the list; `label` heads it. Below 640px it takes the line under the chips, with the
+// actions beside it.
 // setCards() reads it from the list; cardHTML() takes it as `trend`. The page makes the trend's
 // HTML say itself (an svg with role="img" and an aria-label, such as "Price over 90 days, falling").
 //

@@ -9,8 +9,9 @@
  * closes the gap. Fires `card-open` and `card-action` with the item's id. The page sorts.
  *
  * With `columns`, every card also carries a few figures by key (now, target, lowest), lined up in
- * columns between the title and the actions under a header row of the labels. Below 640px they
- * wrap into a line under the chips, each with its label. New in 0.69.0.
+ * columns between the title and the actions under a header row of the labels. Below 640px, and in
+ * a list too narrow for them, they wrap into a line under the chips, each with its label. New in
+ * 0.69.0.
  */
 import './controls.css';
 import './cardlist.css';
@@ -104,7 +105,7 @@ const style = [cols.length ? `--card-cols: ${cols.length}` : '', trend ? `--card
 const state = loading ? 'loading' : items.length === 0 && hasEmpty ? 'empty' : 'ready';
 ---
 
-<div class:list={['card-list-wrap', { 'has-columns': cols.length, 'has-trend': trend, 'cell-labels': cols.length && !columnHeader }]} data-state={state} style={style || undefined}>
+<div class:list={['card-list-wrap', cols.length > 0 && `cols-${Math.min(cols.length, 4)}`, { 'has-columns': cols.length, 'has-trend': trend, 'cell-labels': cols.length && !columnHeader }]} data-state={state} style={style || undefined}>
   {cols.length > 0 && columnHeader && <Fragment set:html={columnsHeadHTML(cols, trend)} />}
   <ul class:list={['card-list', { reveal }]} id={id} aria-label={label} data-card-list data-good={good} data-warning={warning} data-max={max} data-level={level} data-columns={cols.length ? JSON.stringify(cols) : undefined} data-trend={trend ? '' : undefined} aria-busy={loading ? 'true' : undefined} data-filled={items.length ? '' : undefined} set:html={html} />
   {hasEmpty && <div class="state empty" data-state-for="empty"><slot name="empty" /></div>}

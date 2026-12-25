@@ -63,8 +63,10 @@ A list someone works through one item at a time, deciding on each: keep, drop, o
 | Toggled on | The heart pops. |
 | Empty, failed | Their slot instead of the cards. |
 | Action, live, good, new, reviewed, history | The item states, below. They stack. |
+| Narrow list, with columns | In a list too narrow for its columns, the title keeps about 200px: first the trend moves under the chips, then the figures, as below 640px. When depends on the number of columns: the figures move under 38rem for one or two, 46rem for three, 54rem for four; the trend 8rem sooner. |
+| A long chip | It takes a line of its own, and wraps its words if it's longer than that line. |
 | Below 640px, with columns | The figures wrap into a line under the chips, each with its label: "Now €34,95". A missing figure is left out. |
-| Below 640px, with a trend | The trend takes its own line under the chips, at its width, before the figures. An item without one gets no empty line. |
+| Below 640px, with a trend | The trend takes the line under the chips, before the figures, with the actions beside it, so the chips get the card's whole width. |
 | First fill with an action card | That card pulses once, over `--motion-reveal`, so the eye finds it. Never again on the page. |
 
 ## Tokens
@@ -93,7 +95,7 @@ The card's surface is `--card-bg`, `--c-surface` unless a state tints it; chips 
 
 ## Status
 
-New in 0.31.0. Item states in 0.58.0. Figure columns, the good state and `lead` in the types in 0.69.0. The trend column in 0.70.0.
+New in 0.31.0. Item states in 0.58.0. Figure columns, the good state and `lead` in the types in 0.69.0. The trend column in 0.70.0. Columns that wrap by the list's own width, and chips that wrap, in 0.72.1.
 
 ## Item states
 
@@ -128,7 +130,7 @@ In a working list, see the [filterable list](/patterns/filterable-list/) pattern
 
 ## Figures
 
-For a list where every card shares a few numbers, such as a wish list that watches prices. The list gives the `columns`; each item its `figures` by key. The columns line up down the list, whatever the length of the title. The two good cards are at or under their target: a green ring and tint, the good chip that says so, and the figure that makes it so in the good tint. Narrow the window under 640px to see the figures wrap under the chips.
+For a list where every card shares a few numbers, such as a wish list that watches prices. The list gives the `columns`; each item its `figures` by key. The columns line up down the list, whatever the length of the title. The two good cards are at or under their target: a green ring and tint, the good chip that says so, and the figure that makes it so in the good tint. Narrow the window to see the figures wrap under the chips.
 
 <div class="not-content">
   <CardListFiguresDemo />
@@ -166,7 +168,7 @@ At runtime, setCards() reads the columns from the list, so the page only adds `f
 
 ### Trend
 
-A small picture of each item's recent past, such as its price over 90 days, just before the figures. The list gives `trend`, with the column's width and a label for the header row; each item its `trend`, HTML the page draws to fill that width, such as a [sparkline](/components/sparkline/) from `@n1kname/charts/spark`. The cell is the same width on every card, so the sparklines line up. The television was added this week and has no trend yet; its cell stays empty. Under 640px the trend takes its own line under the chips.
+A small picture of each item's recent past, such as its price over 90 days, just before the figures. The list gives `trend`, with the column's width and a label for the header row; each item its `trend`, HTML the page draws to fill that width, such as a [sparkline](/components/sparkline/) from `@n1kname/charts/spark`. The cell is the same width on every card, so the sparklines line up. The television was added this week and has no trend yet; its cell stays empty. Under 640px the trend takes the line under the chips, with the actions beside it.
 
 <div class="not-content">
   <CardListFiguresDemo id="prices-demo-trend" trend />
