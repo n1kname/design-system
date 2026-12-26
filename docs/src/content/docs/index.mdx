@@ -1,36 +1,54 @@
 ---
 title: Design system
-description: Design tokens, a chart palette and chart helpers, in light and dark.
+description: Design tokens, chart helpers and components, in light and dark.
 ---
 
-Tokens, a chart palette and a few components, shared by a small family of personal sites. It's also a way for me to learn in public, with a bit of help from robots.
+Design tokens, a chart palette and components, shared by a small family of personal sites. It's also a way for me to learn in public, with a bit of help from robots.
 
-**Work in progress.** Components get added as sites move over to it, so expect this to change. Tested in Chrome only so far.
+**Work in progress.** Components get added as sites move over to it, so expect this to change.
 
 ## What's here
 
 - [**Colour**](/foundations/colour/): the roles, with their contrast in both themes.
 - [**Type and space**](/foundations/type-and-space/): three families, one rule for picking between them.
+- [**Motion**](/foundations/motion/): how things arrive, change and respond.
 - [**Chart palette**](/charts/palette/): which colour does which job, and where it stops working.
 - [**Chart examples**](/charts/examples/): every palette on a real chart, on synthetic data.
 - [**Components**](/components/tags/): tags, quotes, timelines, tables and more. All of them come from a real site, none of its content does.
+- **Patterns**: [loading and empty states](/patterns/loading/), and a [filterable list](/patterns/filterable-list/).
 - [**Checks**](/checks/): every contrast and colour check, from the last build.
 
 ## How it's built
 
 - **Tokens** are [DTCG 2025.10](https://www.designtokens.org/) files, computed in OKLCH and built by [Style Dictionary](https://styledictionary.com/).
-- **Charts** use [Observable Plot](https://observablehq.com/plot/), rendered to SVG at build time. A page ships no chart JavaScript, and its data stays in that page's HTML.
+- **Charts** use [Observable Plot](https://observablehq.com/plot/). They can be rendered to SVG at build time, which keeps their data in that page's HTML, or drawn in the browser when a page loads its figures there.
 - **Checks** run in the build. If a colour pair fails, the build fails.
 
 ## Use it
 
-```bash
-pnpm install
-pnpm build
-pnpm check
+The packages are on npm. The components need Astro 7.4.4 or a later 7.x version.
+
+```bash wrap
+npm install @n1kname/tokens @n1kname/components
 ```
 
-The CSS ends up in `packages/tokens/dist/tokens.css`. Nothing is on npm yet.
+Import the styles once, then any component:
+
+```astro wrap
+---
+import '@n1kname/tokens/tokens.css';
+import '@n1kname/components/type.css';
+import Tag from '@n1kname/components/Tag.astro';
+---
+
+<Tag>Kitchen</Tag>
+```
+
+For the chart helpers on their own, install `@n1kname/charts`.
+
+The fonts aren't included. Load Bitter, IBM Plex Sans and IBM Plex Mono yourself, or the fallback fonts show.
+
+To work on the design system itself, clone the repository and run `pnpm install`, `pnpm build` and `pnpm check`.
 
 Dark mode is `data-theme="dark"` on the root, or the system setting when `data-theme` is absent.
 

@@ -141,8 +141,12 @@ import Segmented from '@n1kname/components/Segmented.astro';
 ## From script
 
 ```js
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+// Vite's way to give MapLibre 6 its worker. Other bundlers have their own.
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { room, setStage } from '@n1kname/components/mapstage.js';
+
+maplibregl.setWorkerUrl(workerUrl);
 
 const box = document.getElementById('map');
 let map;

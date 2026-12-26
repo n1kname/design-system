@@ -5,7 +5,7 @@
 //
 // It never imports MapLibre: pass the map, and the Popup class for the pointer card.
 //
-//     import maplibregl from 'maplibre-gl';
+//     import * as maplibregl from 'maplibre-gl';
 //     import { hexbin, hexFeatures } from '@n1kname/charts/hexbin';
 //     import { hexLayers } from '@n1kname/components/hexmap.js';
 //
