@@ -13,6 +13,8 @@ interface Props {
 }
 
 const { sizes = [], size, weight } = Astro.props;
+/** How far along its track the slider starts, from 0 to 1. */
+const at = weight ? (weight.value - weight.min) / (weight.max - weight.min) : 0;
 ---
 
 {
@@ -24,7 +26,7 @@ const { sizes = [], size, weight } = Astro.props;
       {weight && (
         <label class="weight">
           <span>Line</span>
-          <input type="range" min={weight.min} max={weight.max} step={weight.step} value={weight.value} />
+          <input type="range" min={weight.min} max={weight.max} step={weight.step} value={weight.value} style={`--at: ${at}`} />
           <output>{weight.value}</output>
         </label>
       )}
@@ -46,6 +48,7 @@ const { sizes = [], size, weight } = Astro.props;
     const out = controls.querySelector('output');
     range?.addEventListener('input', () => {
       fig.style.setProperty('--lw', `${range.value}px`);
+      range.style.setProperty('--at', String((+range.value - +range.min) / (+range.max - +range.min)));
       if (out) out.textContent = range.value;
     });
   });
@@ -73,9 +76,81 @@ const { sizes = [], size, weight } = Astro.props;
     color: var(--c-text-secondary);
   }
 
+  /* Drawn here, because each browser's own slider looks different, and Safari's white handle is
+   * lost on the light plate. The handle is ringed like the chosen option of Segmented, beside it.
+   * The line is dark up to the middle of the handle, which stops half its width from either end. */
   input {
+    --handle: 20px;
+    --line: 4px;
+    --done: var(--c-text);
+    --rest: var(--c-border-strong);
+    --middle: calc(var(--handle) / 2 + var(--at) * (100% - var(--handle)));
+    --track: linear-gradient(to right, var(--done) var(--middle), var(--rest) var(--middle));
+    appearance: none;
     width: 9rem;
-    accent-color: var(--c-accent);
+    height: 28px;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* The two engines' parts can't share a rule: a browser drops a rule with a part it doesn't know. */
+  input::-webkit-slider-runnable-track {
+    height: var(--line);
+    border-radius: calc(var(--line) / 2);
+    background: var(--track);
+  }
+
+  input::-moz-range-track {
+    height: var(--line);
+    border-radius: calc(var(--line) / 2);
+    background: var(--track);
+  }
+
+  input::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: var(--handle);
+    height: var(--handle);
+    margin-top: calc((var(--line) - var(--handle)) / 2);
+    border: 2px solid var(--done);
+    border-radius: 50%;
+    background: var(--c-surface);
+  }
+
+  input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--handle);
+    height: var(--handle);
+    border: 2px solid var(--done);
+    border-radius: 50%;
+    background: var(--c-surface);
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+
+  input:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  /* The browser drops the line's gradient here, so the slider opts out and takes the system's
+   * colours itself. */
+  @media (forced-colors: active) {
+    input {
+      forced-color-adjust: none;
+      --done: CanvasText;
+      --rest: GrayText;
+      --c-surface: Canvas;
+      --c-focus: Highlight;
+    }
   }
 
   output {
