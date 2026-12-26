@@ -137,21 +137,22 @@ h1,
   border-radius: var(--radius-lg);
 }
 
-.icon-grid {
+/* The Icons page's list. Not named icon-grid: that is the Icon grid component's own class. */
+.demo-icons {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: var(--sp-3);
   color: var(--c-text);
 }
 
-.icon-grid div {
+.demo-icons div {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-width: 0;
 }
 
-.icon-grid code {
+.demo-icons code {
   font: var(--text-caption) var(--font-mono);
   color: var(--c-text-muted);
 }
