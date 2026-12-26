@@ -55,6 +55,16 @@ a sparkline beside a figure as an SVG string, coloured by `--tone` from `spark.c
 `scripts/check-public.mjs` fails on anything shaped like an email address, an IP address, coordinates or a home path.
 Set `PRIVATE_TERMS_FILE` to also check a list kept outside the repo.
 
+## Browser tests
+
+`pnpm test:browser` opens every page of the built docs site in Chromium and WebKit, light and dark, at 1440 and 390
+wide, and checks each for axe issues and sideways scroll. Run `pnpm build` first, and once per machine
+`pnpm exec playwright install chromium webkit`. Every pull request runs it too. Publishing doesn't wait for it.
+
+`browser-tests/known-issues.json` lists the problems that were already there, so a failure is a new one. After fixing
+some, do a full run and `node browser-tests/accept.mjs browser-tests/results` to shorten the list. axe can't judge text
+over a gradient, and only what a page shows when it loads is checked: no open menus, panels or hover.
+
 ## Release
 
 Raise the version in a package's `package.json` and push to `main`. When the checks pass, `.github/workflows/publish.yml`

@@ -1,0 +1,65 @@
+{
+  "/components/active-filters/": {
+    "heading-order": 1
+  },
+  "/components/at-a-glance/": {
+    "heading-order": 1
+  },
+  "/components/career-map/": {
+    "heading-order": 1
+  },
+  "/components/case-tile/": {
+    "label-content-name-mismatch": 8
+  },
+  "/components/compare-cards/": {
+    "heading-order": 1
+  },
+  "/components/facts/": {
+    "heading-order": 1
+  },
+  "/components/filter-sheet/": {
+    "heading-order": 1
+  },
+  "/components/float-panel/": {
+    "heading-order": 1
+  },
+  "/components/icon-grid/": {
+    "heading-order": 1
+  },
+  "/components/link-card/": {
+    "heading-order": 1
+  },
+  "/components/personas/": {
+    "heading-order": 1
+  },
+  "/components/search-field/": {
+    "scrollable-region-focusable": 1
+  },
+  "/components/sign-in/": {
+    "landmark-main-is-top-level": 2,
+    "landmark-no-duplicate-main": 1,
+    "landmark-unique": 1
+  },
+  "/components/timeline/": {
+    "heading-order": 1
+  },
+  "/components/tracks/": {
+    "heading-order": 1
+  },
+  "/components/view-menu/": {
+    "heading-order": 1
+  },
+  "/components/year-calendar/": {
+    "heading-order": 1
+  },
+  "/foundations/motion/": {
+    "empty-table-header": 1,
+    "landmark-unique": 1
+  },
+  "/patterns/filterable-list/": {
+    "heading-order": 1
+  },
+  "docs theme": {
+    "label-content-name-mismatch": 1
+  }
+}
