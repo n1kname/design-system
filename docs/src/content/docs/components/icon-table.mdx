@@ -14,10 +14,10 @@ export const line = (name, width = 2) =>
     title="A library app's icons, before and after"
     columns={['Before', 'After']}
     rows={[
-      { label: 'Search', sub: 'nav.search', cells: [line('search', 1), line('search')] },
+      { label: 'Search', sub: 'nav.search', cells: [{ icon: line('sliders-horizontal', 1), tag: 'showed filters', tone: 'critical', label: 'Sliders' }, line('search')] },
       { label: 'Opening hours', sub: 'branch.hours', cells: [{ icon: line('calendar', 1), tag: 'showed a calendar', tone: 'critical', label: 'A calendar' }, line('clock')] },
       { label: 'Events', sub: 'branch.events', cells: [{ tag: 'no icon', label: 'No icon' }, line('users')] },
-      { label: 'Contact', sub: 'help.*', cells: [{ icon: line('mail', 1), tag: 'one icon for all', tone: 'warning', label: 'A letter' }, [line('mail'), line('message-circle'), line('headphones')]] },
+      { label: 'Contact', sub: 'help.*', cells: [{ icon: line('mail', 1), tag: 'one icon for all', tone: 'warning', label: 'A letter' }, { icon: [line('mail'), line('message-circle'), line('headphones')], label: 'A letter, a speech bubble and headphones' }] },
     ]}
     sizes={[16, 24, 32]}
     size={24}
@@ -41,7 +41,7 @@ Icons compared in rows, small: one set in two or three versions (today's, a firs
 - **Controls:** optional, over the table: a size switch, and a line weight slider.
 - **Column headings:** optional, one per column of cells.
 - **Row heading:** a name in bold and an optional line under it, such as a code, in the mono face.
-- **Cell:** one icon or a few. With none, a dashed square holds the place. A tag can follow.
+- **Cell:** one icon or a few. For a few, pass an object with the list in `icon`: `{ icon: [emailSvg, chatSvg] }`. With none, a dashed square holds the place. A tag can follow.
 
 ## Variants
 
