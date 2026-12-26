@@ -27,6 +27,11 @@ const settle = async (page) => {
       { timeout: 5000 },
     )
     .catch(() => {});
+  // The Facts demo enables its button 900 ms after the page loads. If that happens while axe runs, axe
+  // pairs the disabled button's half opacity with an enabled one and reports a contrast no reader sees.
+  await page
+    .waitForFunction(() => !document.querySelector('#fd-year:disabled'), null, { timeout: 5000 })
+    .catch(() => {});
 };
 
 // What sticks out past the right edge, for the message. Empty when the page doesn't scroll sideways.
