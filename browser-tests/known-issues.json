@@ -8,9 +8,6 @@
   "/components/career-map/": {
     "heading-order": 1
   },
-  "/components/case-tile/": {
-    "label-content-name-mismatch": 8
-  },
   "/components/compare-cards/": {
     "heading-order": 1
   },
