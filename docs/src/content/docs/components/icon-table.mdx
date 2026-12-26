@@ -14,7 +14,7 @@ export const line = (name, width = 2) =>
     title="A library app's icons, before and after"
     columns={['Before', 'After']}
     rows={[
-      { label: 'Search', sub: 'nav.search', cells: [line('search', 1), line('search')] },
+      { label: 'Search', sub: 'nav.search', cells: [{ icon: line('sliders-horizontal', 1), tag: 'showed filters', tone: 'critical', label: 'Sliders' }, line('search')] },
       { label: 'Opening hours', sub: 'branch.hours', cells: [{ icon: line('calendar', 1), tag: 'showed a calendar', tone: 'critical', label: 'A calendar' }, line('clock')] },
       { label: 'Events', sub: 'branch.events', cells: [{ tag: 'no icon', label: 'No icon' }, line('users')] },
       { label: 'Contact', sub: 'help.*', cells: [{ icon: line('mail', 1), tag: 'one icon for all', tone: 'warning', label: 'A letter' }, { icon: [line('mail'), line('message-circle'), line('headphones')], label: 'A letter, a speech bubble and headphones' }] },
