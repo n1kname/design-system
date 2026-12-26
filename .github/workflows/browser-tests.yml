@@ -1,0 +1,45 @@
+name: Browser tests
+
+# Every page of the docs site in Chromium and WebKit, light and dark, at two widths. Publishing
+# doesn't wait for this. known-issues.json lists what was already wrong, so a failure is new.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    name: ${{ matrix.browser }} ${{ matrix.theme }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # One browser failing says nothing about the other, so let all four finish.
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        theme: [light, dark]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.0
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "22"
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm run test:browser --project "${{ matrix.browser }} ${{ matrix.theme }}*" --workers 4
+        env:
+          RESULTS_NAME: ${{ matrix.browser }}-${{ matrix.theme }}
+      - if: always()
+        uses: actions/upload-artifact@v7.0.0
+        with:
+          name: found-${{ matrix.browser }}-${{ matrix.theme }}
+          path: browser-tests/results/found-*.json
