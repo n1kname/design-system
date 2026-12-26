@@ -1,9 +1,14 @@
 // The map demos' ground and data. Synthetic, from a fixed seed, on no real place: the map is a
 // plain ground with a grid of lines, around 0° 0° in open sea, with no basemap or tiles to fetch.
 // A real page brings its own basemap style.
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { onTheme, resolve } from '@n1kname/components/mapstage.js';
+
+// MapLibre looks for its worker next to its own file, where a bundled build doesn't put it. Without
+// this the build passes and every map stays blank.
+maplibregl.setWorkerUrl(workerUrl);
 
 const random = (seed) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
