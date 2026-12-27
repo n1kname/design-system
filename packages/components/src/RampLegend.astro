@@ -5,7 +5,8 @@
  * sequential tokens. On a map it goes in a FloatPanel; under a chart it stands alone.
  *
  * `steps` draws the colours as blocks, for a scale that is binned; the default is a smooth
- * gradient, for one that isn't. Change the note from script through its data-ramp-note element.
+ * gradient, for one that isn't. With `starts`, each block says where it begins, for a scale whose
+ * values matter, such as the steps of a heatmap; the blocks then take the width there is. Change the note from script through its data-ramp-note element.
  */
 interface Props {
   /** What the colour counts: "GPS points". */
@@ -17,22 +18,40 @@ interface Props {
   /** Low to high. Any CSS colours, best tokens. */
   colors?: string[];
   steps?: boolean;
+  /**
+   * Where each colour starts, written under its block: one per colour, or one fewer when the lowest
+   * has no start, as with the steps given to heatmap(). Takes the place of the low and high words.
+   */
+  starts?: (string | number)[];
   id?: string;
   [key: string]: unknown;
 }
 
 const HEAT = [1, 2, 3, 4, 5, 6].map((i) => `var(--c-heat-${i})`);
-const { label, note, low = 'Low', high = 'High', colors = HEAT, steps = false, id, class: className, ...rest } = Astro.props;
+const { label, note, low = 'Low', high = 'High', colors = HEAT, steps = false, starts, id, class: className, ...rest } = Astro.props;
 const stops = steps
   ? colors.map((c, i) => `${c} ${(i / colors.length) * 100}% ${((i + 1) / colors.length) * 100}%`).join(', ')
   : colors.join(', ');
+if (starts && starts.length !== colors.length && starts.length !== colors.length - 1) {
+  throw new Error(`RampLegend: ${colors.length} colours take ${colors.length} starts, or ${colors.length - 1}, not ${starts.length}`);
+}
+const blocks = starts && colors.map((color, i) => ({ color, start: starts[i - (colors.length - starts.length)] }));
 ---
 
 <div class:list={['ramp-legend', className]} id={id} {...rest}>
   <p class="what"><strong>{label}</strong><span data-ramp-note>{note ? ` · ${note}` : ''}</span></p>
-  <p class="scale">
-    <span>{low}</span><span class="sr"> to </span><i aria-hidden="true" style={`--ramp: linear-gradient(to right, ${stops})`}></i><span>{high}</span>
-  </p>
+  {blocks ? (
+    <Fragment>
+      <p class="sr">Colour steps start at {starts.join(', ')}.</p>
+      <div class="blocks" aria-hidden="true">
+        {blocks.map(({ color, start }) => <span><i style={`--ramp: ${color}`}></i>{start}</span>)}
+      </div>
+    </Fragment>
+  ) : (
+    <p class="scale">
+      <span>{low}</span><span class="sr"> to </span><i aria-hidden="true" style={`--ramp: linear-gradient(to right, ${stops})`}></i><span>{high}</span>
+    </p>
+  )}
 </div>
 
 <style>
@@ -67,6 +86,34 @@ const stops = steps
     border-radius: 3px;
     background: var(--ramp);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c-text) 14%, transparent);
+  }
+
+  /* Each number stands under the left edge of its block: that is where the colour starts. */
+  .blocks {
+    display: flex;
+    gap: 1px;
+    max-width: 340px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .blocks span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .blocks i {
+    display: block;
+    width: auto;
+    margin-bottom: var(--sp-1);
+    border-radius: 0;
+  }
+
+  .blocks span:first-child i {
+    border-radius: 3px 0 0 3px;
+  }
+
+  .blocks span:last-child i {
+    border-radius: 0 3px 3px 0;
   }
 
   .sr {

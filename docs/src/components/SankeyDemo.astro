@@ -1,0 +1,36 @@
+---
+/** A sankey drawn in the page, with the pointer, on made-up figures. */
+import { sankeyText } from '@n1kname/charts/sankey';
+import { books } from '../lib/data.mjs';
+
+const alt = `Books added to a made-up library in a year. ${sankeyText(books)}`;
+---
+
+<div class="sankey-demo not-content">
+  <div class="box" role="img" aria-label={alt} data-sankey-demo></div>
+</div>
+
+<script>
+  import { drawn } from '@n1kname/charts/drawn';
+  import { pointerSankey } from '@n1kname/charts/pointer';
+  import '@n1kname/charts/pointer.css';
+  import { sankey } from '@n1kname/charts/sankey';
+  import { books } from '../lib/data.mjs';
+
+  const spec = { ...books, format: (v: number) => `${v.toLocaleString('en-GB')} books` };
+  const box = document.querySelector<HTMLElement>('[data-sankey-demo]')!;
+  drawn(box, (width) => sankey(spec, width), { after: () => pointerSankey(box, spec) });
+</script>
+
+<style>
+  .sankey-demo {
+    padding: var(--sp-5);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    background: var(--c-surface);
+  }
+
+  .box {
+    min-height: 260px;
+  }
+</style>

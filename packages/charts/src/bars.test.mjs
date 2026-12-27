@@ -164,3 +164,12 @@ console.log('bars: callouts, shade and tags pass');
   assert.ok(!own.marks.flat().some((m) => m?.fill === 'var(--c-surface-hover)'), 'no hover band with pointer: false');
   assert.equal(names(options).length - names(own).length, 2, 'only those two are left out');
 }
+
+// A colour per row, taken as given.
+{
+  const rows = [{ m: 'a', v: 3 }, { m: 'b', v: 5 }, { m: 'c', v: 9 }];
+  const past = renderPlot(bars({ rows, x: 'm', series: [{ key: 'v', label: 'V', color: (r) => (r.v > 4 ? 'var(--c-chart-1)' : 'var(--c-chart-neutral)') }], pointer: false }, 400));
+  const fills = [...past.matchAll(/<path[^>]*? fill="(var\([^"]*\))"/g)].map((m) => m[1]);
+  assert.deepEqual(fills, ['var(--c-chart-neutral)', 'var(--c-chart-1)', 'var(--c-chart-1)'], 'each bar in its own colour');
+}
+console.log('bars: a colour per bar passes');

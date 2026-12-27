@@ -4,7 +4,7 @@ import { Plot, categorical, chrome, diverging, grid as gridLines, renderResponsi
 import { bars as barsHelper } from '@n1kname/charts/bars';
 import { heatmap as heatmapHelper } from '@n1kname/charts/heatmap';
 import { lines as linesHelper } from '@n1kname/charts/lines';
-import { SERIES, STACK, deltas, grid, lines, shares, stack } from './data.mjs';
+import { SERIES, STACK, deltas, grid, lines, shares, stack, waits } from './data.mjs';
 
 const seriesDomain = (names) => ({ domain: names, range: categorical.slice(0, names.length) });
 
@@ -178,3 +178,20 @@ export const pricesSpec = {
 };
 export const pricesChart = renderResponsive((width) => linesHelper(pricesSpec, width));
 export const pricesBelowChart = renderResponsive((width) => linesHelper({ ...pricesSpec, references: [{ y: 1999, label: 'Target €1.999', tone: 'good', stretch: false }] }, width));
+
+// A histogram with a limit: one series, each bar coloured by the side of it that it is on.
+export const waitsChart = renderResponsive((width) =>
+  barsHelper(
+    {
+      rows: waits,
+      x: 'wait',
+      series: [{ key: 'people', label: 'Readers', color: (r) => (r.from >= 15 ? 'var(--c-chart-1)' : 'var(--c-chart-neutral)') }],
+      unit: 'readers',
+      values: true,
+      padding: 0.12,
+      height: 220,
+      marginLeft: 32,
+    },
+    width,
+  ),
+);

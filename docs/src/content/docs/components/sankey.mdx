@@ -1,0 +1,101 @@
+---
+title: "Sankey"
+description: "Where an amount comes from and where it goes: sources, uses, and bands between them as thick as the amount."
+---
+
+import SankeyDemo from '../../../components/SankeyDemo.astro';
+
+<SankeyDemo />
+
+The figures are made up. Point at a band or a name, or tab to the chart and use the arrow keys.
+
+## What it's for
+
+To show how one total is made up and how it is spent at the same time: a few sources on the left, a few uses on the right, and how much of each source goes to each use.
+
+## When not to use it
+
+- **Only one side matters.** Use [ranked bars](/components/ranked-bars/) or a [donut](/components/donut/).
+- **Exact comparison.** Thickness is harder to compare than length. Put the figures in a table.
+- **Change over time.** Use stacked [bars](/components/bars/).
+- **More than about four sources or seven uses.** The bands become a tangle. Fold the small ones into Other.
+- **Steps in a process.** Use a [flow diagram](/components/flow-diagram/): nothing there has an amount.
+- **Amounts in different units.** Everything shares one scale, so it must be one unit.
+
+## Anatomy
+
+- **Bands:** one per source and use, in the source's colour, as thick as the amount. Where they cross, the thinner one is in front. A tiny one is still a pixel thick.
+- **Nodes:** a bar at each end. A use's bar is split into the colours of its sources, so it says what it is made of.
+- **Words:** each node's name with its figure under it, in text colours, never in the source's.
+- **Height:** `size` is how tall all bands together are, and the chart grows from there. Every node gets the room its words need, so small ones keep their label.
+
+## Variants
+
+| Option | For |
+|---|---|
+| `format` | `(value, node) => text`: the figures. `node` is left out for a band, so a node's own figure can carry more, such as a share of the total. |
+| `size` | The height of all bands together, 200px by default. |
+| `gap` | The least room between two nodes, 14px by default. |
+
+## States
+
+- **Narrow, under 480px:** the names move from beside the nodes to above them, wrapped to half the chart, and the bands take the full width.
+- **Pointer over a band:** the others step back, and a card says its figure and its share of both ends.
+- **Pointer over a node or its name:** its bands stay, and the card lists them.
+- **A missing or zero amount:** no band. A node without any band isn't drawn, so say it in the text when that matters.
+- **Nothing to draw:** an empty string. Show an [empty state](/components/empty-state/).
+- **Before the data arrives:** hold `sankeyHeight(spec, width)`, or a `min-height` near it, so nothing below moves.
+
+## Tokens
+
+`--c-chart-*` for the sources, `--c-text`, `--c-text-secondary`, `--c-surface` (a halo round the words).
+
+## Keyboard and screen reader
+
+- **The SVG is hidden.** The chart's box speaks for it with `role="img"` and a label. `sankeyText(spec)` writes one: each source, its figure and where it goes.
+- **From the keyboard,** with `pointerSankey`: the arrow keys go through each source and then its bands, and after them the uses. Home and End go to the ends, and Escape lets go. Each step is said aloud.
+- **Every amount also needs a table,** near the chart or behind a button.
+
+## Content
+
+- **Order both sides by what the reader knows,** or by size, and keep that order when the figures change.
+- **Keep names short.** They wrap, but on a phone each has half the chart.
+- **Give Other the neutral colour,** `--c-chart-neutral`, when you fold sources together.
+
+## Status
+
+New.
+
+## Code
+
+```js wrap
+import { drawn } from '@n1kname/charts/drawn';
+import { pointerSankey } from '@n1kname/charts/pointer';
+import '@n1kname/charts/pointer.css';
+import { sankey, sankeyText } from '@n1kname/charts/sankey';
+
+const spec = {
+  sources: [
+    { key: 'bought', label: 'Bought new', color: 'var(--c-chart-1)' },
+    { key: 'given', label: 'Given by readers', color: 'var(--c-chart-2)' },
+  ],
+  uses: [{ key: 'novels', label: 'Novels' }, { key: 'travel', label: 'Travel' }],
+  flows: [
+    { from: 'bought', to: 'novels', value: 420 },
+    { from: 'given', to: 'novels', value: 260 },
+    { from: 'given', to: 'travel', value: 45 },
+  ],
+  format: (v) => `${v} books`,
+};
+
+box.setAttribute('aria-label', sankeyText(spec));
+drawn(box, (width) => sankey(spec, width), { after: () => pointerSankey(box, spec) });
+```
+
+At build time, `sankey(spec, width)` gives the same SVG as a string. Draw it once wide and once narrow, and show one.
+
+## Keep in mind
+
+- **It has two columns.** There are no steps in between.
+- **It adds nothing up for you beyond the bands.** A node's figure is the sum of its bands, so a loss needs a use of its own, or the two sides won't tell the whole story.
+- **A key that isn't in `sources` or `uses` is an error,** so a typing mistake never drops an amount in silence.

@@ -85,6 +85,7 @@ export default defineConfig({
             { label: 'Dot rows', link: '/components/dot-rows/' },
             { label: 'Ranked bars', link: '/components/ranked-bars/' },
             { label: 'Donut', link: '/components/donut/' },
+            { label: 'Sankey', link: '/components/sankey/' },
             { label: 'Stat strip', link: '/components/stat-strip/', badge: { text: 'Deprecated', variant: 'caution' } },
           ],
         },

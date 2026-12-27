@@ -9,7 +9,8 @@
 // set apart as one shaded block with a word on why (`shade`), and a series can carry a short
 // `tag` over its first bar, so two series are not told apart by colour alone. The bars that
 // carry the story can say their figure all the time (`callout`), so a reader on a phone, with no
-// pointer, still gets the numbers that matter.
+// pointer, still gets the numbers that matter. A series' `color` can be a function of the row, for
+// one bar in another colour than the next, such as a histogram whose bars past a limit stand out.
 
 import * as Plot from '@observablehq/plot';
 import { chrome, tipStyle } from './theme.mjs';
@@ -127,15 +128,18 @@ export const bars = (
   const left = (i) => (band - group) / 2 + i * (barWidth + GAP);
   const inset = (i) => (grouped ? { insetLeft: left(i), insetRight: band - left(i) - barWidth } : {});
 
+  // A colour per row is taken as it is, not run through a colour scale.
+  const paint = (s) => (typeof s.color === 'function' ? { value: (p) => s.color(p.row), scale: null } : s.color);
+
   // Settled rows and dashed ones are separate marks, because a dash cannot vary per bar.
   const piece = (s, i, rowsOf, edge) =>
     Plot.barY(rowsOf, {
       x: (p) => p.row[x],
       y1: 'y1',
       y2: 'y2',
-      fill: s.color,
+      fill: paint(s),
       fillOpacity: (p) => fade(p.row),
-      stroke: edge ? s.color : 'var(--c-surface)',
+      stroke: edge ? paint(s) : 'var(--c-surface)',
       strokeWidth: 1,
       strokeDasharray: edge ? '3 2' : undefined,
       className: 'enter-bar',

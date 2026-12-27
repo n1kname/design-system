@@ -18,6 +18,7 @@ Hexagons coloured by the heat ramp, by each count's rank, and raised in 3D by lo
     <RampLegend label="Visits" note="1,284 cells" />
     <RampLegend label="Visits" steps />
     <RampLegend label="Hours" low="Few" high="Many" colors={seq} />
+    <RampLegend label="Visitors in the hour" colors={seq} starts={[0, 5, 10, 20, 30, 45, 60]} />
   </Stack>
 </div>
 
@@ -28,7 +29,7 @@ To say what a colour scale means, from low to high. It is made for the heat ramp
 ## When not to use it
 
 - **Colours that name things,** such as kinds of route. Use a [legend](/components/legend/).
-- **A scale whose values matter,** such as 0, 10 and 100. This says only low and high. Label the steps, or use a table.
+- **A smooth scale whose values matter.** Low and high don't say them. Bin it and give the steps with `starts`, or use a table.
 - **A chart whose marks carry their own numbers.** It adds nothing.
 
 ## Anatomy
@@ -41,6 +42,7 @@ To say what a colour scale means, from low to high. It is made for the heat ramp
 
 - **Smooth,** the default, for a scale that runs on: the heat ramp coloured by rank.
 - **`steps`,** for a binned scale: each colour as a block.
+- **`starts`,** for a binned scale whose values matter, such as the steps of a [heatmap](/components/heatmap/): a number under each block, where its colour begins. Give one per colour, or one fewer when the lowest colour has no start. The blocks share the width, up to 340px, and the low and high words fall away.
 - **`colors`,** for another ramp, low to high: the [sequential tokens](/charts/palette/#sequential), say.
 
 ## States
@@ -69,7 +71,7 @@ Cold to warm: blue, cyan, lime, yellow, orange and red. It is for a map's densit
 
 ## Keyboard and screen reader
 
-- **It reads as text:** the title and note, then "Low to High". The ramp itself is hidden.
+- **It reads as text:** the title and note, then "Low to High", or with `starts`, "Colour steps start at 0, 5, 10". The ramp itself is hidden.
 - **Say the numbers elsewhere.** A ramp gives the shape. The hover card, or a table, gives each count.
 
 ## Content
@@ -92,6 +94,12 @@ import RampLegend from '@n1kname/components/RampLegend.astro';
 <FloatPanel place="bottom-left">
   <RampLegend id="legend" label="GPS points" />
 </FloatPanel>
+```
+
+With the steps of a heatmap:
+
+```astro wrap
+<RampLegend label="Visitors in the hour" colors={sequential} starts={[5, 10, 20, 30, 45, 60]} />
 ```
 
 ## From script

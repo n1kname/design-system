@@ -49,4 +49,28 @@ const own = heatmap({ ...spec, pointer: false }, 400);
 assert.ok(options.marks[0].channels.title, 'a title by default');
 assert.ok(!own.marks[0].channels.title, 'no title with pointer: false');
 
+// On its side: days across, only the newest that fit, a label every week or two from the newest.
+{
+  const days = Array.from({ length: 100 }, (_, i) => `d${i}`);
+  const side = {
+    ...spec,
+    x: 'day', y: 'hour', xDomain: days, yDomain: HOURS, xTick: (d) => d, xEvery: 7, marginLeft: 48,
+    columns: (width) => (width < 560 ? 28 : 70),
+    cells: days.map((day) => ({ day, hour: 20, level: 700 })),
+  };
+  const [wide, narrow] = [heatmap(side, 1000), heatmap(side, 340)];
+  assert.equal(wide.height, narrow.height, 'more days, the same height');
+  assert.deepEqual([wide.x.domain.length, wide.x.domain.at(-1)], [70, 'd99'], 'the newest that fit');
+  assert.equal((renderPlot(narrow).match(/<rect/g) ?? []).length, 28, 'an older cell is not drawn');
+  const at = (o) => o.x.domain.map((d, i) => [i, o.x.tickFormat(d, i)]).filter(([, t]) => t).map(([i]) => i);
+  for (const [o, width] of [[wide, 1000], [narrow, 340]]) {
+    const column = (width - 48) / o.x.domain.length;
+    const marks = at(o);
+    const gaps = marks.slice(1).map((m, i) => m - marks[i]);
+    assert.ok(gaps.every((g) => g % 7 === 0 && g * column >= 48), 'whole weeks apart, with room for a label');
+    assert.ok((o.x.domain.length - marks.at(-1) - 0.5) * column >= 24, 'the last label fits inside the chart');
+  }
+  assert.equal(heatmap({ ...side, columns: 200 }, 1000).x.domain.length, 100, 'fewer days than fit: all of them');
+}
+
 console.log('heatmap: all assertions pass');

@@ -1,7 +1,7 @@
 // What a chart says under the pointer: a small card in the page's own type, by the bar or point,
 // with the step's name and each series' figure, and a focus on what is pointed at. Browser only,
-// for charts drawn in the page with Plot (the chart's `svg` must know its scales) and for the
-// donut ring. Styles in ./pointer.css.
+// for charts drawn in the page with Plot (the chart's `svg` must know its scales), for the donut
+// ring and for the sankey. Styles in ./pointer.css.
 //
 // Why not Plot's tip: its text is plain and set in SVG, where Safari misplaces a web font, so it
 // was set in a system mono; it can't carry a swatch, and it can't move. Here the card is HTML.
@@ -26,6 +26,7 @@
 //     box.replaceChildren(Plot.plot({ ...bars({ ...spec, pointer: false }, width) }));
 //     pointer(box, { rows, x: 'month', series, format: (v) => `${v} h`, label: (r) => r.month });
 
+import { bandAt, sankeyHit, sankeyPlan } from './sankey.mjs';
 import { sparkScale } from './spark.mjs';
 
 const el = (tag, cls, parent) => {
@@ -147,6 +148,8 @@ export const pointer = (box, { rows, x, series, format, label = (r) => String(r[
   const rule = ruled ? el('div', 'chart-pointer-rule', l) : null;
   const dot = ruled ? el('div', 'chart-pointer-dot', l) : null;
   if (dot && kind === 'lines' && series.length === 1) dot.style.background = series[0].color;
+  // A colour per row, as bars() takes it.
+  const colorOf = (s, r) => (typeof s.color === 'function' ? s.color(r) : s.color);
   const card = el('div', 'chart-pointer-card', l);
   box.classList.toggle('chart-pointer-dims', dims);
   let at = -1;
@@ -187,7 +190,7 @@ export const pointer = (box, { rows, x, series, format, label = (r) => String(r[
     const r = rows[i];
     const items = listed
       .filter((s) => told(r, s))
-      .map((s) => ({ label: s.label, color: s.color, value: has(r, s.key) ? format(r[s.key], s) : empty, swatch: series.length > 1 }));
+      .map((s) => ({ label: s.label, color: colorOf(s, r), value: has(r, s.key) ? format(r[s.key], s) : empty, swatch: series.length > 1 }));
     const more = extra(r) ?? [];
     card.innerHTML = words(label(r), items, more);
     const q = where(i);
@@ -257,10 +260,11 @@ export const pointerCells = (box, { cells, x, y, value, format = String, label =
   const card = el('div', 'chart-pointer-card', l);
   const svg = () => box.querySelector('svg');
   const scales = () => ({ xs: svg().scale('x'), ys: svg().scale('y') });
-  // Reading order: row by row, then across.
+  // Reading order: row by row, then across. Only what is drawn: a heatmap may keep just its newest
+  // columns.
   const { xs: x0, ys: y0 } = scales();
   const order = cells
-    .filter((c) => typeof c[value] === 'number')
+    .filter((c) => typeof c[value] === 'number' && x0.apply(c[x]) !== undefined && y0.apply(c[y]) !== undefined)
     .sort((a, b) => y0.domain.indexOf(a[y]) - y0.domain.indexOf(b[y]) || x0.domain.indexOf(a[x]) - x0.domain.indexOf(b[x]));
   let at = -1;
   const p = presence(l, () => {
@@ -322,6 +326,119 @@ export const pointerCells = (box, { cells, x, y, value, format = String, label =
     show(at < 0 ? 0 : Math.min(Math.max(to, 0), order.length - 1), true);
   };
   box.onblur = () => p.leave();
+};
+
+// A flow chart drawn with sankey(): point at a band for its figure and its share at both ends, or at
+// a node, or its words, for everything through it. The rest steps back. spec: as given to sankey().
+// share: false leaves the percentages out. Keyboard: the arrow keys go through each source and then
+// its bands, and after them the uses. On touch a tap keeps the card until a tap elsewhere, since a
+// finger lifted would otherwise take it away.
+const sankeyTaps = new WeakMap();
+export const pointerSankey = (box, spec, { share = true } = {}) => {
+  const svg = box.querySelector('svg.sankey');
+  if (!svg) return;
+  const { format = String } = spec;
+  const layout = sankeyPlan(spec, +svg.getAttribute('width'));
+  const { nodes, bands } = layout;
+  const l = layer(box);
+  const live = voice(box);
+  const card = el('div', 'chart-pointer-card chart-pointer-wraps', l);
+  // The next card's size, measured here first: these cards can be as wide as a phone, and one that
+  // took its new words at its old place would reach past the page, which Safari then keeps
+  // scrollable sideways.
+  const next = el('div', 'chart-pointer-card chart-pointer-wraps chart-pointer-measure', l);
+  box.classList.add('chart-pointer-dims');
+  const steps = nodes.flatMap((node, i) => [
+    { kind: 'node', i },
+    ...(node.side === 'left' ? node.bands.map((b) => ({ kind: 'band', i: bands.indexOf(b) })) : []),
+  ]);
+  const node = (side, key) => nodes.find((d) => d.side === side && d.key === key);
+  const pct = (part, whole) => `${Math.round((part / whole) * 100)}%`;
+  let at = -1;
+  const p = presence(l, () => {
+    at = -1;
+    box.classList.remove('is-dimming');
+  });
+
+  // What the card says, which bands it is about, and where it goes: over x, clear of `slot`.
+  const about = ({ kind, i }) => {
+    if (kind === 'band') {
+      const b = bands[i];
+      const [from, to] = [node('left', b.from), node('right', b.to)];
+      return {
+        title: `${from.label} to ${to.label}`,
+        items: [{ value: format(b.value) }],
+        more: share ? [[`Share of ${from.label}`, pct(b.value, from.value)], [`Share of ${to.label}`, pct(b.value, to.value)]] : [],
+        lit: [b],
+        x: (b.x0 + b.x1) / 2,
+      };
+    }
+    const d = nodes[i];
+    const other = d.side === 'left' ? 'right' : 'left';
+    return {
+      title: d.label,
+      items: d.bands.map((b) => ({
+        label: node(other, d.side === 'left' ? b.to : b.from).label,
+        color: b.color,
+        value: share && d.bands.length > 1 ? `${format(b.value)} · ${pct(b.value, d.value)}` : format(b.value),
+        swatch: true,
+      })),
+      more: d.bands.length > 1 ? [['Together', d.figure]] : [],
+      lit: d.bands,
+      x: d.x,
+      slot: d.slot,
+    };
+  };
+  const show = (step, fromKeys) => {
+    if (step < 0) return;
+    const { title, items, more, lit, x, slot = [] } = about(steps[step]);
+    const changed = step !== at;
+    if (changed) {
+      at = step;
+      next.innerHTML = words(title, items, more);
+      for (const mark of svg.querySelectorAll('[data-band]')) mark.classList.toggle('is-on', lit.includes(bands[+mark.dataset.band]));
+      box.classList.add('is-dimming');
+    }
+    // The svg's own units to the box's pixels, should CSS have shrunk it.
+    const r = svg.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    const k = r.width / layout.width;
+    const [left, up] = [r.left - b.left, r.top - b.top];
+    const cw = next.offsetWidth;
+    const ch = next.offsetHeight;
+    const cx = Math.min(Math.max(left + x * k - cw / 2, 0), Math.max(b.width - cw, 0));
+    // Clear of the lit bands all along the card, since a band climbs or falls under it. A band's
+    // edge only ever runs one way, so its two ends there are enough.
+    const ends = [cx, cx + cw].map((v) => (v - left) / k);
+    const taken = [...slot, ...lit.flatMap((band) => ends.flatMap((v) => bandAt(band, v)))].map((v) => up + v * k);
+    const [top, bottom] = [Math.min(...taken), Math.max(...taken)];
+    // Above, or below when the window has no room above.
+    const cy = b.top + top - 8 - ch >= 8 ? top - 8 - ch : bottom + 8;
+    if (changed) card.innerHTML = next.innerHTML;
+    card.style.transform = `translate(${cx}px, ${cy}px)`;
+    // A card that takes up most of a phone's width is simply there: a glide would swing it past the
+    // edge on the way.
+    p.show(fromKeys || cw > b.width * 0.6);
+    if (fromKeys) live.textContent = said(title, items, more);
+  };
+  const under = (e) => {
+    const r = svg.getBoundingClientRect();
+    const k = layout.width / r.width;
+    const hit = sankeyHit(layout, (e.clientX - r.left) * k, (e.clientY - r.top) * k);
+    return hit ? steps.findIndex((s) => s.kind === hit.kind && s.i === hit.i) : -1;
+  };
+  const point = (e) => {
+    const step = under(e);
+    if (step < 0) p.leave();
+    else show(step);
+  };
+  box.onpointermove = point;
+  box.onpointerdown = point;
+  box.onpointerleave = (e) => e.pointerType === 'mouse' && p.leave();
+  // One listener per box, however often the chart is drawn again.
+  if (!sankeyTaps.has(box)) document.addEventListener('pointerdown', (e) => !box.contains(e.target) && sankeyTaps.get(box)());
+  sankeyTaps.set(box, () => p.leave());
+  keys(box, steps.length, () => at, (i) => show(i, true), () => p.leave());
 };
 
 // A donut drawn with donutRing, as in the Donut component: pointing at a slice, or at its row in

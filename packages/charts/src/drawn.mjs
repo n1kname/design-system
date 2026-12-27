@@ -15,6 +15,8 @@
 //       key: (m) => m.slice(5, 7),
 //       after: () => pointer(box, { rows, x: 'month', series, format }),
 //     });
+//
+// `plot` may also return an SVG string, as sankey() does.
 import { enter } from './enter.mjs';
 import { snapshot, update } from './update.mjs';
 
@@ -40,7 +42,14 @@ export const drawn = (box, plot, { key, after } = {}) => {
     return state.waiting;
   }
   const render = () => {
-    const svg = state.plot(box.clientWidth);
+    let svg = state.plot(box.clientWidth);
+    if (typeof svg === 'string') {
+      const holder = document.createElement('div');
+      holder.innerHTML = svg;
+      svg = holder.firstElementChild;
+    }
+    // Nothing to draw, such as a chart whose every figure is missing.
+    if (!svg) return void box.replaceChildren();
     svg.setAttribute('aria-hidden', 'true');
     svg.querySelectorAll('[aria-label]').forEach((n) => {
       n.dataset.mark = n.getAttribute('aria-label');
@@ -59,7 +68,7 @@ export const drawn = (box, plot, { key, after } = {}) => {
     return;
   }
   boxes.set(box, state);
-  if (svg.querySelector('[class^="enter-"]')) enter(svg);
+  if (svg?.querySelector('[class^="enter-"]')) enter(svg);
   new ResizeObserver(() => {
     if (box.clientWidth !== state.width) {
       state.width = box.clientWidth;

@@ -1,6 +1,6 @@
 // A chart arrives once, as it first comes into view: bars grow from the zero line, left to
 // right; lines draw from the first point, and their dots appear as the line reaches them; heatmap
-// cells fill in column by column; the words come last. Never again on a resize or a redraw, and
+// cells fill in column by column, and a sankey's sources, bands and uses likewise; the words come last. Never again on a resize or a redraw, and
 // not at all under reduced motion.
 //
 // Browser only. The chart builders tag their marks (`enter-bar`, `enter-line`, `enter-dot`,
@@ -83,7 +83,7 @@ const svgParts = (svg) => {
     dot.style.transformOrigin = 'center';
     parts.push([dot, [{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 280, delay: dotAt(i), easing: OUT }]);
   });
-  const cells = [...svg.querySelectorAll('.enter-cell rect')];
+  const cells = [...svg.querySelectorAll('.enter-cell :is(rect, path)')];
   const cellAt = sweep(cells, 500);
   cells.forEach((cell, i) => parts.push([cell, [{ opacity: 0 }, { opacity: 1 }], { duration: CELL, delay: cellAt(i), easing: OUT }]));
   // Words and shading land once the marks they belong to have.

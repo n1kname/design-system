@@ -4,7 +4,8 @@ description: "One bar per step, a single value, a few parts stacked or two serie
 ---
 
 import Chart from '../../../components/Chart.astro';
-import { barsChart, groupedChart } from '../../../lib/examples.mjs';
+import Legend from '../../../components/Legend.astro';
+import { barsChart, groupedChart, waitsChart } from '../../../lib/examples.mjs';
 
 <Chart chart={barsChart} alt="Twelve fictional months, each a stack of base, heat and power. Base stays at 40; heat is high in winter and gone in summer. November is fainter, an estimate; December fainter again with a dashed edge, a projection." />
 
@@ -13,6 +14,14 @@ import { barsChart, groupedChart } from '../../../lib/examples.mjs';
 For a value per step, such as a month or a year, when the size of each matters. Stacked, for a few parts of each step's total, when the bottom part holds still and the change in the others is the point. Grouped, for two of the same thing side by side in each step, such as last year beside this one.
 
 <Chart chart={groupedChart} alt="Eight fictional months, two bars each: year one and year two, both falling from winter into spring. The first pair carries the words one and two. June to August have no bars and are shaded, with the words not comparable." />
+
+### Bars past a limit
+
+One series can colour each bar by its row, such as a histogram whose bars past a limit stand out.
+
+<Chart chart={waitsChart} alt="How long readers of a made-up library waited at the desk, in blocks of five minutes. Most waited under 15 minutes: 34, 61 and 48 readers. Past 15 minutes the bars change colour: 22, 11, 5 and 2 readers.">
+  <Legend slot="before" names={['within 15 minutes', 'longer']} colors={['var(--c-chart-neutral)', 'var(--c-chart-1)']} />
+</Chart>
 
 ## When not to use it
 
@@ -42,6 +51,7 @@ For a value per step, such as a month or a year, when the size of each matters. 
 | `callout` | `(row, series) => boolean`: the few bars the story turns on say their figure without a pointer, so a phone reader gets them too. Stacked, the figure is the bar's total. |
 | `grouped` | Two series side by side in each step, instead of stacked. |
 | `shade` | `{ from, to, text }`: a run of steps that can't be compared, set apart with a word on why. |
+| `color` as a function | `(row) => colour` on a series: a colour per bar, for one that differs in kind, such as those past a limit. Name both colours in a [legend](/components/legend/). |
 | `fade` | An opacity per row, for figures not settled yet. Say what each means in a [legend](/components/legend/). |
 | `dashed` | A dashed edge per row, for the least settled, such as a month still running. |
 | `title` | The tooltip's own text per row, when it needs more than the parts. |

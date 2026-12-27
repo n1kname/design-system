@@ -1,0 +1,68 @@
+---
+/** A heatmap on its side, a column a day, drawn in the page with the pointer, on made-up figures. */
+import { heatmapHeight } from '@n1kname/charts/heatmap';
+import RampLegend from '@n1kname/components/RampLegend.astro';
+import { OPEN_HOURS, VISIT_STEPS } from '../lib/data.mjs';
+
+const colors = [1, 2, 3, 4, 5, 6, 7].map((i) => `var(--c-seq-${i})`);
+---
+
+<div class="days-demo not-content">
+  <div
+    class="box"
+    style={`min-height: ${heatmapHeight(OPEN_HOURS.length, 17)}px`}
+    role="img"
+    aria-label="Visitors in a made-up reading room for every opening hour, a column a day, up to 7 September. Weekdays fill around 16:00 and weekends around 13:00. The afternoon of 28 August was not counted."
+    data-days-demo
+  >
+  </div>
+  <RampLegend label="Visitors in the hour" colors={colors} starts={VISIT_STEPS} />
+</div>
+
+<script>
+  import { Plot } from '@n1kname/charts';
+  import { drawn } from '@n1kname/charts/drawn';
+  import { heatmap } from '@n1kname/charts/heatmap';
+  import { pointerCells } from '@n1kname/charts/pointer';
+  import '@n1kname/charts/pointer.css';
+  import { SYSTEM_SANS } from '@n1kname/charts/theme';
+  import { OPEN_HOURS, VISIT_STEPS, visits } from '../lib/data.mjs';
+
+  const style = { background: 'transparent', color: 'var(--c-text-muted)', fontFamily: SYSTEM_SANS, fontSize: '12px', overflow: 'visible' };
+  const date = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const spec = {
+    cells: visits,
+    x: 'day',
+    y: 'hour',
+    value: 'people',
+    xDomain: [...new Set(visits.map((v) => v.day))],
+    yDomain: OPEN_HOURS,
+    steps: VISIT_STEPS,
+    columns: (width: number) => (width < 560 ? 28 : 70),
+    xEvery: 7,
+    xTick: date,
+    yTick: (h: number) => (h % 3 ? '' : `${h}:00`),
+    rowHeight: 17,
+    marginLeft: 48,
+    pointer: false,
+  };
+  const box = document.querySelector<HTMLElement>('[data-days-demo]')!;
+  drawn(box, (width) => Plot.plot({ style, ...heatmap(spec, width) }), {
+    after: () => pointerCells(box, { ...spec, format: (v: number) => `${v} visitors`, label: (c) => `${date(c.day)}, ${c.hour}:00` }),
+  });
+</script>
+
+<style>
+  .days-demo {
+    display: grid;
+    gap: var(--sp-3);
+    padding: var(--sp-5);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    background: var(--c-surface);
+  }
+
+  .days-demo > * {
+    min-width: 0;
+  }
+</style>

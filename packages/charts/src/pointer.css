@@ -118,6 +118,21 @@
   text-align: center;
 }
 
+/* On a sankey, whose names can be long: as wide as its words, up to the chart, then wrapped. */
+.chart-pointer-wraps {
+  width: max-content;
+  max-width: min(100%, 22rem);
+  white-space: normal;
+}
+
+.chart-pointer-measure {
+  visibility: hidden;
+}
+
+.chart-pointer-wraps dd {
+  white-space: nowrap;
+}
+
 /* Over a sparkline (pointerSpark): the same card, smaller, and a smaller dot in the spark's tone. */
 .chart-pointer-compact {
   min-width: 0;
@@ -187,6 +202,22 @@
   color: var(--c-text);
 }
 
+/* A sankey's bands overlap, so the ones not pointed at step further back, and the one that is comes
+   forward. The names and figures keep full contrast. */
+.chart-pointer-dims svg.sankey [data-band] {
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    fill-opacity var(--motion-base) var(--ease-out);
+}
+
+.chart-pointer-dims.is-dimming svg.sankey [data-band]:not(.is-on) {
+  opacity: 0.35;
+}
+
+.chart-pointer-dims.is-dimming svg.sankey .sankey-band.is-on {
+  fill-opacity: 0.7;
+}
+
 /* Gliding: the place moves on the spring, the figures change at once. */
 .chart-pointer > * {
   transition:
@@ -211,6 +242,7 @@
 @media (prefers-reduced-motion: reduce) {
   .chart-pointer > *,
   .chart-pointer-dims svg .enter-bar > *,
+  .chart-pointer-dims svg.sankey [data-band],
   .chart-pointer-dims .ring svg path,
   .chart-pointer-dims ul > li > :first-child {
     transition: none;

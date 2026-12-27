@@ -4,6 +4,7 @@ description: "A grid of cells coloured by a value in steps, as Observable Plot o
 ---
 
 import Chart from '../../../components/Chart.astro';
+import HeatmapDaysDemo from '../../../components/HeatmapDaysDemo.astro';
 import { heatmapChart } from '../../../lib/examples.mjs';
 
 <Chart chart={heatmapChart} alt="A fictional level for each evening hour from 18:00 to 23:00 over eight days. It rises through each evening, from the lowest step at 18:00 to the highest by 23:00. One cell, Saturday at 20:00, has no value." />
@@ -11,6 +12,12 @@ import { heatmapChart } from '../../../lib/examples.mjs';
 ## What it's for
 
 For a value at every combination of two things, such as each hour of each night, when the pattern across both is the point: when it rises, and on which days.
+
+### A column a day
+
+When a new day comes every day, put the days across and the hours down. The chart then keeps its height and shows only the newest days that fit: here ten weeks, or four on a phone.
+
+<HeatmapDaysDemo />
 
 ## When not to use it
 
@@ -31,11 +38,13 @@ For a value at every combination of two things, such as each hour of each night,
 | `steps` | Where each colour starts. A step at a limit people know, such as 1000 ppm, makes the colours mean something. |
 | `colors` | One more than the steps. The sequential palette by default. |
 | `rowHeight` | Thinner rows for many rows. `heatmapHeight` gives the height, so a page can hold the space. |
-| `xTick` | Fewer labels on a narrow chart. |
+| `columns` | Only the newest columns, as a number or a function of the width, for a chart that gains one every day. Give each at least 10px, the least a pointer can pick. |
+| `xEvery` | A label every so many columns, counted back from the newest: 7 for weeks. They go twice as far apart, and twice again, until each has room (`xLabelWidth`, 48px). |
+| `xTick` | The label's text. Without `xEvery`, also fewer labels on a narrow chart. |
 
 ## States
 
-- **Pointer over a cell:** its tooltip.
+- **Pointer over a cell:** its tooltip, or the card from [`pointerCells`](/charts/pointer/) on a chart drawn in the page. With `columns`, the card covers the columns that are drawn, with nothing to pass on.
 - **Before the data arrives:** hold `heatmapHeight(rows)` of space, so nothing below moves.
 
 ## Tokens
@@ -45,12 +54,12 @@ For a value at every combination of two things, such as each hour of each night,
 ## Keyboard and screen reader
 
 - **The SVG is hidden.** The chart's box speaks for it with `role="img"` and a label that says what the cells show.
-- **Every value also needs a table,** near the chart or behind a button, because the tooltip is pointer-only.
+- **Every value also needs a table,** near the chart or behind a button. It also holds the older days that `columns` leaves out.
 
 ## Content
 
-- **Say what the steps mean** in a [legend](/components/legend/) with the step values, under the chart.
-- **Order the rows by time,** oldest at the top, unless the point is a ranking.
+- **Say what the steps mean** in a [ramp legend](/components/ramp-legend/) with the same step values as `starts`, under the chart.
+- **Order the rows by time,** oldest at the top, unless the point is a ranking. Days across run oldest to newest, left to right.
 
 ## Status
 
@@ -76,6 +85,12 @@ const options = heatmap(
   width,
 );
 // At build time: renderPlot(options). In the browser: Plot.plot({ style, ...options }).
+```
+
+A column a day, the newest that fit:
+
+```js wrap
+heatmap({ ...spec, x: 'day', y: 'hour', columns: (width) => (width < 560 ? 28 : 70), xEvery: 7, xTick: dayMonth, rowHeight: 17 }, width);
 ```
 
 ## Keep in mind
