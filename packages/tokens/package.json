@@ -21,7 +21,7 @@
     "check": "node src/check.mjs"
   },
   "devDependencies": {
-    "style-dictionary": "5.8.0"
+    "style-dictionary": "5.8.1"
   },
   "publishConfig": {
     "access": "public"
