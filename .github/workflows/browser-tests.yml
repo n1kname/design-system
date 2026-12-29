@@ -26,8 +26,8 @@ jobs:
         theme: [light, dark]
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: pnpm/action-setup@v6.1.0
-      - uses: actions/setup-node@v7.1.0
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: "22"
           check-latest: true
@@ -39,7 +39,7 @@ jobs:
         env:
           RESULTS_NAME: ${{ matrix.browser }}-${{ matrix.theme }}
       - if: always()
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: found-${{ matrix.browser }}-${{ matrix.theme }}
           path: browser-tests/results/found-*.json
